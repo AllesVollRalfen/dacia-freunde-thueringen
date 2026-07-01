@@ -1,0 +1,20 @@
+/* base.css – Grundregeln, Farben und globale Defaults */
+
+:root {
+    --green: #7c8c3b;
+    --red: #d12c2c;
+    --text: #2b2b2b;
+    --bg: #fafaf8;
+    --card: #ffffff;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+}

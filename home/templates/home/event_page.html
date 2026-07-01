@@ -1,0 +1,88 @@
+{% load static wagtailcore_tags wagtailimages_tags %}
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ page.title }} | Dacia Freunde Thüringen</title>
+    <link rel="stylesheet" href="{% static 'home/css/base.css' %}">
+	<link rel="stylesheet" href="{% static 'home/css/layout.css' %}">
+	<link rel="stylesheet" href="{% static 'home/css/components.css' %}">
+	<link rel="stylesheet" href="{% static 'home/css/pages.css' %}">
+	<link rel="stylesheet" href="{% static 'home/css/responsive.css' %}">
+</head>
+<body>
+
+{% include "includes/header.html" %}
+
+<main class="page-content">
+
+    {% if page.image %}
+    <section class="event-hero-image">
+        {% image page.image original %}
+    </section>
+    {% endif %}
+
+    <section class="event-detail">
+
+        <span class="event-label">
+            Nächstes Treffen
+        </span>
+
+        <h1>{{ page.title }}</h1>
+
+        <div class="event-meta">
+
+            <div>
+                <i class="fa-regular fa-calendar"></i>
+                <strong>Datum</strong><br>
+                {{ page.start_date|date:"d. F Y" }}
+
+                {% if page.end_date %}
+                    – {{ page.end_date|date:"d. F Y" }}
+                {% endif %}
+            </div>
+
+            {% if page.start_time %}
+            <div>
+                <i class="fa-regular fa-clock"></i>
+                <strong>Beginn</strong><br>
+                {{ page.start_time|time:"H:i" }} Uhr
+            </div>
+            {% endif %}
+
+            {% if page.location %}
+            <div>
+                <i class="fa-solid fa-location-dot"></i>
+                <strong>Ort</strong><br>
+                {{ page.location }}
+            </div>
+            {% endif %}
+
+        </div>
+
+        {% if page.intro %}
+        <div class="event-intro">
+            {{ page.intro }}
+        </div>
+        {% endif %}
+
+        <div class="event-body">
+            {{ page.body|richtext }}
+        </div>
+
+        <p>
+            <a class="event-btn" href="/treffen/">
+                ← Zurück zur Übersicht
+            </a>
+        </p>
+
+    </section>
+
+</main>
+
+{% include "includes/footer.html" %}
+
+<script src="{% static 'home/js/mobile-menu.js'></script>
+</body>
+</html>

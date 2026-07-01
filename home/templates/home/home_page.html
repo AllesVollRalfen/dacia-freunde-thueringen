@@ -1,0 +1,225 @@
+{% load static wagtailcore_tags wagtailimages_tags %}
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page.hero_title }}</title>
+    <link rel="stylesheet" href="{% static 'home/css/base.css' %}">
+	<link rel="stylesheet" href="{% static 'home/css/layout.css' %}">
+	<link rel="stylesheet" href="{% static 'home/css/components.css' %}">
+	<link rel="stylesheet" href="{% static 'home/css/pages.css' %}">
+	<link rel="stylesheet" href="{% static 'home/css/responsive.css' %}">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+	<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet">
+	<link rel="stylesheet"
+	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+
+
+
+<body>
+
+{% include "includes/header.html" %}
+
+<section class="stats-bar">
+    <div>
+        <strong>320+</strong>
+        <span>Mitglieder</span>
+    </div>
+
+    <div>
+        <strong>2019</strong>
+        <span>Gründungsjahr</span>
+    </div>
+
+    <div>
+        <strong>2+</strong>
+        <span>Große Treffen pro Jahr</span>
+    </div>
+
+    <div>
+        <strong>Deutschlandweit</strong>
+        <span>Mitglieder & Gäste</span>
+    </div>
+</section>
+
+<main>
+
+    <section class="intro-section">
+        <div class="image-card overlap-card">
+            <img src="{% static 'home/img/hero.png' %}" alt="Dacia Freunde Thüringen Treffen">
+        </div>
+
+        <div class="text-card">
+            <span>Willkommen</span>
+            <h2>Wer wir sind</h2>
+            <div>{{ page.intro|richtext }}</div>
+            <a class="btn green" href="/ueber-uns/">Mehr über uns</a>
+        </div>
+    </section>
+
+		<section class="community-section">
+			<div class="section-divider">
+				<span>Unsere Gemeinschaft</span>
+			</div>
+
+			<div class="community-cards">
+				<article class="community-card">
+					<i class="fa-solid fa-car-side"></i>
+					<div>
+						<h3>Treffen & Ausfahrten</h3>
+						<p>Mindestens zweimal im Jahr treffen wir uns live – im Januar und im Sommer an wechselnden Orten in Thüringen.</p>
+					</div>
+				</article>
+
+				<article class="community-card">
+					<i class="fa-solid fa-camera"></i>
+					<div>
+						<h3>Bilder & Erinnerungen</h3>
+						<p>Wir halten die schönsten Momente in Fotos und Videos fest und teilen sie in unserer Galerie und auf Social Media.</p>
+					</div>
+				</article>
+
+				<article class="community-card">
+					<i class="fa-solid fa-users"></i>
+					<div>
+						<h3>Freundschaften</h3>
+						<p>Bei uns entstehen Kontakte, Begegnungen und echte Freundschaften über Marken und Grenzen hinweg.</p>
+					</div>
+				</article>
+
+				<article class="community-card">
+					<i class="fa-solid fa-mug-hot"></i>
+					<div>
+						<h3>Gemeinschaft</h3>
+						<p>Gemeinsame Gespräche, gutes Essen und jede Menge Spaß machen unsere Treffen besonders.</p>
+					</div>
+				</article>
+			</div>
+		</section>
+	
+    {% if next_event %}
+	<section class="event-banner">
+		<div class="event-info">
+			<span>Nächstes Treffen</span>
+			<h2>{{ next_event.title }}</h2>
+
+			<ul>
+				<li>
+					<i class="fa-regular fa-calendar"></i>
+					{{ next_event.start_date|date:"d. F Y" }}
+					{% if next_event.end_date %}
+						– {{ next_event.end_date|date:"d. F Y" }}
+					{% endif %}
+				</li>
+
+				{% if next_event.location %}
+				<li>
+					<i class="fa-solid fa-location-dot"></i>
+					{{ next_event.location }}
+				</li>
+				{% endif %}
+
+				{% if next_event.start_time %}
+				<li>
+					<i class="fa-regular fa-clock"></i>
+					ab {{ next_event.start_time|time:"H:i" }} Uhr
+				</li>
+				{% endif %}
+			</ul>
+
+			<a href="/treffen/" class="event-btn">
+				Alle Termine ansehen
+				<i class="fa-solid fa-arrow-right"></i>
+			</a>
+		</div>
+
+			<div class="event-image"
+				data-event-date="{{ next_event.start_date|date:'Y-m-d' }}"
+				data-event-time="{% if next_event.start_time %}{{ next_event.start_time|time:'H:i:s' }}{% else %}00:00:00{% endif %}">
+
+			<div class="countdown">
+				<div><strong id="cd-days">0</strong><span>Tage</span></div>
+				<div><strong id="cd-hours">0</strong><span>Stunden</span></div>
+				<div><strong id="cd-minutes">0</strong><span>Minuten</span></div>
+				<div><strong id="cd-seconds">0</strong><span>Sekunden</span></div>
+			</div>
+		</div>
+	</section>
+	{% endif %}
+	
+	<section class="home-news home-news-section">
+		<div class="section-divider">
+			<span>Aktuelle News</span>
+		</div>
+
+		<div class="home-news-list">
+			{% for post in latest_news %}
+				<article class="home-news-card">
+					{% if post.image %}
+						{% image post.image fill-420x300 class="home-news-image" %}
+					{% endif %}
+
+					<div class="home-news-content">
+						<time>{{ post.date|date:"d. F Y" }}</time>
+						<h3>{{ post.title }}</h3>
+						<p>{{ post.intro }}</p>
+						<a href="{{ post.url }}">
+							Weiterlesen <i class="fa-solid fa-arrow-right"></i>
+						</a>
+					</div>
+				</article>
+			{% empty %}
+				<p>Noch keine News vorhanden.</p>
+			{% endfor %}
+		</div>
+	</section>		
+
+	<section class="gallery-highlights">
+		<div class="section-divider">
+			<span>Galerie Highlights</span>
+		</div>
+
+		<div class="gallery-highlight-grid">
+			{% for item in home_gallery_images %}
+				<a href="/galerie/" class="gallery-highlight-item item-{{ forloop.counter }}">
+					{% image item.image fill-800x500 %}
+				</a>
+			{% endfor %}
+		</div>
+
+		<a class="gallery-highlight-btn" href="/galerie/">
+			Zur kompletten Galerie
+			<i class="fa-solid fa-arrow-right"></i>
+		</a>
+	</section>
+
+	<section class="quote-box">
+		<i class="fa-solid fa-quote-left quote-left"></i>
+
+		<img class="quote-watermark" src="{% static 'home/img/dft_logo_black.png' %}" alt="">
+
+		<div class="quote-content">
+			Bei unseren Treffen stehen Gemeinschaft, Herzlichkeit und Offenheit im Mittelpunkt. 
+			In dieser besonderen Atmosphäre begegnen sich Menschen mit Freude und echter Menschlichkeit.
+			So entstehen wertvolle Momente und Erinnerungen, die uns im Herzen berühren, sowie Begegnungen, aus denen echte Freundschaften wachsen.
+		</div>
+
+		<i class="fa-solid fa-quote-right quote-right"></i>
+	</section>
+
+
+</main>
+
+{% include "includes/footer.html" %}
+
+
+
+<script src="{% static 'home/js/countdown.js' %}?v=1" defer></script>
+<script src="{% static 'home/js/mobile-menu.js'></script>
+</body>
+</html>

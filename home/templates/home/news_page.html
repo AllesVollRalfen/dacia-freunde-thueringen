@@ -1,0 +1,40 @@
+{% load static wagtailcore_tags wagtailimages_tags %}
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page.title }} | Dacia Freunde Thüringen</title>
+    <link rel="stylesheet" href="{% static 'home/css/base.css' %}">
+	<link rel="stylesheet" href="{% static 'home/css/layout.css' %}">
+	<link rel="stylesheet" href="{% static 'home/css/components.css' %}">
+	<link rel="stylesheet" href="{% static 'home/css/pages.css' %}">
+	<link rel="stylesheet" href="{% static 'home/css/responsive.css' %}">
+</head>
+<body>
+
+{% include "includes/header.html" %}
+
+<main class="page-content">
+    <article class="news-detail">
+        <time>{{ page.date }}</time>
+        <h1>{{ page.title }}</h1>
+
+        {% if page.image %}
+            {% image page.image fill-1000x500 class="news-hero-image" %}
+        {% endif %}
+
+        <div class="lead">{{ page.intro }}</div>
+
+        <section class="content-card">
+            {{ page.body|richtext }}
+        </section>
+    </article>
+</main>
+
+{% include "includes/footer.html" %}
+
+<script src="{% static 'home/js/mobile-menu.js'></script>
+</body>
+</html>

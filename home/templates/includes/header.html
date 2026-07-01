@@ -1,0 +1,64 @@
+{% load static %}
+
+<header class="site-header">
+    <div class="nav">
+        <img src="{% static 'home/img/dft_logo.png' %}" class="logo" alt="Dacia Freunde Thüringen">
+
+        <button class="mobile-menu-toggle"
+                type="button"
+                aria-controls="main-navigation"
+                aria-expanded="false"
+                aria-label="Menü öffnen">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+		<nav id="main-navigation" class="main-nav">
+            <ul class="nav-links">
+			<a href="/" class="active">Start</a>
+			<a href="/ueber-uns/">Über uns</a>
+			<a href="/team/">Team</a>
+			<a href="/treffen/">Treffen</a>
+			<a href="/galerie/">Galerie</a>
+			<a href="/news/">News</a>
+			<a href="/kontakt/">Kontakt</a>
+		</nav>
+    </div>
+
+	<section class="hero">
+		<img class="watermark" src="{% static 'home/img/dft_logo_black.png' %}" alt="">
+
+		<div class="hero-content">
+
+			<h1>
+				<span class="line1">Dacia Freunde</span>
+				<span class="line2">Thüringen</span>
+			</h1>
+
+			<div class="hero-script">
+				{{ page.hero_subtitle }}
+			</div>
+
+			<div class="buttons">
+
+				<a class="btn green" href="/galerie/">
+					<i class="fa-solid fa-camera"></i>
+					Unsere Galerie
+				</a>
+
+				<a class="btn red" href="/treffen/">
+					<i class="fa-solid fa-calendar-days"></i>
+					Nächstes Treffen
+				</a>
+
+			</div>
+
+			<div class="community-badge">
+				<i class="fa-solid fa-users"></i>
+				Über 320 Mitglieder in unserer Community
+			</div>
+
+		</div>
+	</section>
+</header>

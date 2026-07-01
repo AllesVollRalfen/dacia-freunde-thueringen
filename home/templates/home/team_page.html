@@ -1,0 +1,65 @@
+{% load static wagtailcore_tags wagtailimages_tags %}
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ page.title }} | Dacia Freunde Thüringen</title>
+    <link rel="stylesheet" href="{% static 'home/css/base.css' %}">
+	<link rel="stylesheet" href="{% static 'home/css/layout.css' %}">
+	<link rel="stylesheet" href="{% static 'home/css/components.css' %}">
+	<link rel="stylesheet" href="{% static 'home/css/pages.css' %}">
+	<link rel="stylesheet" href="{% static 'home/css/responsive.css' %}">
+</head>
+<body>
+
+{% include "includes/header.html" %}
+
+<main class="page-content">
+    <section class="page-hero">
+        <img class="page-watermark" src="{% static 'home/img/dft_logo_black.png' %}" alt="">
+        <h1>{{ page.title }}</h1>
+        <div class="lead">{{ page.intro|richtext }}</div>
+    </section>
+
+    {% if page.body %}
+    <section class="content-card">
+        {{ page.body|richtext }}
+    </section>
+    {% endif %}
+
+    <section class="team-grid">
+        {% for member in page.team_members.all %}
+            <article class="team-card">
+                {% if member.image %}
+                    {% image member.image fill-500x500 class="team-photo" %}
+                {% else %}
+                    <div class="team-placeholder">
+                        <span>{{ member.name|first }}</span>
+                    </div>
+                {% endif %}
+
+                <div class="team-card-body">
+                    <h2>{{ member.name }}</h2>
+                    <strong>{{ member.role }}</strong>
+
+                    {% if member.location %}
+                        <p class="team-location">{{ member.location }}</p>
+                    {% endif %}
+
+                    {% if member.description %}
+                        <p>{{ member.description }}</p>
+                    {% endif %}
+                </div>
+            </article>
+        {% empty %}
+            <p>Noch keine Teammitglieder eingetragen.</p>
+        {% endfor %}
+    </section>
+</main>
+
+{% include "includes/footer.html" %}
+
+<script src="{% static 'home/js/mobile-menu.js'></script>
+</body>
+</html>

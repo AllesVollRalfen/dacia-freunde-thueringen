@@ -1,0 +1,11 @@
+v1.0
+
+- Startseite
+- Newsbereich
+- Galerie
+- Termine
+- Über uns
+- Kontakt
+- Impressum
+- Datenschutz
+- Adminzugänge für Pflege

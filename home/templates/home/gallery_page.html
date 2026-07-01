@@ -1,0 +1,48 @@
+{% load static wagtailcore_tags wagtailimages_tags %}
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page.title }} | Dacia Freunde Thüringen</title>
+    <link rel="stylesheet" href="{% static 'home/css/base.css' %}">
+	<link rel="stylesheet" href="{% static 'home/css/layout.css' %}">
+	<link rel="stylesheet" href="{% static 'home/css/components.css' %}">
+	<link rel="stylesheet" href="{% static 'home/css/pages.css' %}">
+	<link rel="stylesheet" href="{% static 'home/css/responsive.css' %}">
+</head>
+<body>
+
+{% include "includes/header.html" %}
+
+<main class="page-content">
+    <section class="page-hero">
+        <img class="page-watermark" src="{% static 'home/img/dft_logo_black.png' %}" alt="">
+        <h1>{{ page.title }}</h1>
+        <div class="lead">{{ page.intro|richtext }}</div>
+    </section>
+
+    <section class="content-card">
+        {{ page.body|richtext }}
+    </section>
+
+    <section class="gallery-grid">
+        {% for item in page.gallery_images.all %}
+            <figure class="gallery-item">
+                {% image item.image fill-600x420 %}
+                {% if item.caption %}
+                    <figcaption>{{ item.caption }}</figcaption>
+                {% endif %}
+            </figure>
+        {% empty %}
+            <p>Noch keine Bilder in dieser Galerie.</p>
+        {% endfor %}
+    </section>
+</main>
+
+{% include "includes/footer.html" %}
+
+<script src="{% static 'home/js/mobile-menu.js'></script>
+</body>
+</html>

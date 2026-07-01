@@ -1,0 +1,48 @@
+{% load static wagtailcore_tags wagtailimages_tags %}
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ page.title }} | Dacia Freunde Thüringen</title>
+    <link rel="stylesheet" href="{% static 'home/css/base.css' %}">
+	<link rel="stylesheet" href="{% static 'home/css/layout.css' %}">
+	<link rel="stylesheet" href="{% static 'home/css/components.css' %}">
+	<link rel="stylesheet" href="{% static 'home/css/pages.css' %}">
+	<link rel="stylesheet" href="{% static 'home/css/responsive.css' %}">
+</head>
+<body>
+
+{% include "includes/header.html" %}
+
+<main class="page-content">
+    <section class="page-hero">
+        <img class="page-watermark" src="{% static 'home/img/dft_logo_black.png' %}" alt="">
+        <h1>{{ page.title }}</h1>
+        <div class="lead">{{ page.intro|richtext }}</div>
+    </section>
+
+    <section class="news-grid">
+        {% for post in page.get_children.live.specific %}
+            <article class="news-card">
+                {% if post.image %}
+                    {% image post.image fill-600x360 %}
+                {% endif %}
+                <div class="news-card-body">
+                    <time>{{ post.date }}</time>
+                    <h2><a href="{{ post.url }}">{{ post.title }}</a></h2>
+                    <p>{{ post.intro }}</p>
+                    <a class="read-more" href="{{ post.url }}">Weiterlesen</a>
+                </div>
+            </article>
+        {% empty %}
+            <p>Noch keine News vorhanden.</p>
+        {% endfor %}
+    </section>
+</main>
+
+{% include "includes/footer.html" %}
+
+<script src="{% static 'home/js/mobile-menu.js'></script>
+</body>
+</html>
