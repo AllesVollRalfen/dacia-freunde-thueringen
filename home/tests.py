@@ -64,6 +64,14 @@ class HomeTests(WagtailPageTestCase):
         self.assertContains(response, "home/js/mobile-menu.js")
         self.assertNotContains(response, "{% static")
 
+    def test_footer_links_to_wagtail_admin(self):
+        response = self.client.get(self.homepage.url)
+        admin_url = reverse("wagtailadmin_home")
+
+        self.assertContains(response, f'href="{admin_url}"')
+        self.assertContains(response, 'class="footer-admin-button"')
+        self.assertContains(response, "Admin-Bereich")
+
     def test_public_page_templates_render(self):
         standard = StandardPage(title="Über uns", slug="ueber-uns")
         gallery = GalleryPage(title="Galerie", slug="galerie")

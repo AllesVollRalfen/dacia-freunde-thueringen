@@ -171,6 +171,33 @@ footer {
     color: white;
 }
 
+.footer-col a.footer-admin-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    margin-top: 18px;
+    padding: 11px 15px;
+    border: 1px solid rgba(255,255,255,.55);
+    border-radius: 10px;
+    background: rgba(255,255,255,.10);
+    color: white;
+    font-weight: 800;
+    line-height: 1.2;
+    transition: background .2s ease, color .2s ease, transform .2s ease;
+}
+
+.footer-col a.footer-admin-button:hover {
+    background: white;
+    color: #405020;
+    transform: translateY(-1px);
+}
+
+.footer-col a.footer-admin-button:focus-visible {
+    outline: 3px solid white;
+    outline-offset: 3px;
+}
+
 .footer-contact i {
     margin-right: 10px;
 }
