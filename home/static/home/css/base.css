@@ -18,3 +18,25 @@ body {
     color: var(--text);
     background: var(--bg);
 }
+
+/* Small local icon set used by the templates. This avoids third-party font/CDN requests. */
+.fa-solid,
+.fa-regular {
+    display: inline-block;
+    width: 1.25em;
+    text-align: center;
+    font-style: normal;
+    line-height: 1;
+}
+
+.fa-car-side::before { content: "🚗"; }
+.fa-camera::before { content: "📷"; }
+.fa-users::before { content: "👥"; }
+.fa-mug-hot::before { content: "☕"; }
+.fa-calendar::before,
+.fa-calendar-days::before { content: "📅"; }
+.fa-location-dot::before { content: "📍"; }
+.fa-clock::before { content: "🕒"; }
+.fa-arrow-right::before { content: "→"; }
+.fa-quote-left::before { content: "\201C"; }
+.fa-quote-right::before { content: "\201D"; }

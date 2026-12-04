@@ -51,7 +51,22 @@ cleanup_fixture() {
         esac
     fi
 }
-trap cleanup_fixture EXIT
+
+gunicorn_stopped=0
+cleanup_on_exit() {
+    local status=$?
+    trap - EXIT
+    cleanup_fixture
+    if [[ "$gunicorn_stopped" -eq 1 ]]; then
+        printf 'Import did not finish; attempting to bring Gunicorn back online.\n' >&2
+        if ! systemctl start dft-gunicorn.service; then
+            printf 'ERROR: Gunicorn could not be restarted after the failed import.\n' >&2
+            status=1
+        fi
+    fi
+    exit "$status"
+}
+trap cleanup_on_exit EXIT
 install -o dft -g dft -m 0640 "$FIXTURE" "$fixture_work"
 
 load_environment() {
@@ -90,6 +105,7 @@ printf 'Creating a pre-import backup...\n'
 
 printf 'Stopping Gunicorn for the one-time import...\n'
 systemctl stop dft-gunicorn.service
+gunicorn_stopped=1
 
 printf 'Copying media without deleting the source...\n'
 rsync -a "$MEDIA_SOURCE/" "$MEDIA_TARGET/"
@@ -132,6 +148,7 @@ chmod 0644 "$marker_tmp"
 mv -- "$marker_tmp" "$MARKER"
 
 systemctl start dft-gunicorn.service
+gunicorn_stopped=0
 /usr/local/sbin/dft-smoke-check
 
 printf 'Legacy content import completed and validated.\n'

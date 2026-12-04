@@ -20,6 +20,20 @@
 	margin-left: 20px;
 }
 
+.brand-link {
+    display: block;
+    flex: 0 0 auto;
+}
+
+.main-nav .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
 nav {
     display: flex;
     align-items: center;

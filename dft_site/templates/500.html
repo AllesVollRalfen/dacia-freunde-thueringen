@@ -1,13 +1,23 @@
+{% load static %}
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="de" dir="ltr">
     <head>
         <meta charset="utf-8" />
-        <title>Internal server error</title>
+        <title>Technischer Fehler | Dacia Freunde Thüringen</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="robots" content="noindex, nofollow" />
+        <link rel="icon" type="image/png" href="{% static 'home/img/favicon.png' %}">
+        <link rel="stylesheet" href="{% static 'home/css/base.css' %}">
+        <link rel="stylesheet" href="{% static 'home/css/components.css' %}">
+        <link rel="stylesheet" href="{% static 'home/css/pages.css' %}">
     </head>
     <body>
-        <h1>Internal server error</h1>
-
-        <h2>Sorry, there seems to be an error. Please try again soon.</h2>
+        <main class="page-content">
+            <section class="content-card">
+                <h1>Das hat leider nicht funktioniert</h1>
+                <p>Auf unserer Seite ist ein technischer Fehler aufgetreten. Bitte versuche es in einigen Minuten erneut.</p>
+                <a class="btn green" href="/">Zur Startseite</a>
+            </section>
+        </main>
     </body>
 </html>

@@ -42,7 +42,7 @@ apt-get install --yes --no-install-recommends \
     rsync \
     ufw
 
-systemctl enable --now postgresql.service nginx.service
+systemctl enable --now postgresql.service nginx.service certbot.timer
 
 if ! getent group dft >/dev/null; then
     groupadd --system dft
@@ -141,6 +141,10 @@ install -o root -g root -m 0644 "$SCRIPT_DIR/dft-backup.service" /etc/systemd/sy
 install -o root -g root -m 0644 "$SCRIPT_DIR/dft-backup.timer" /etc/systemd/system/dft-backup.timer
 install -o root -g root -m 0755 "$SCRIPT_DIR/backup.sh" /usr/local/sbin/dft-backup
 install -o root -g root -m 0755 "$SCRIPT_DIR/smoke-check.sh" /usr/local/sbin/dft-smoke-check
+install -d -o root -g root -m 0755 /etc/letsencrypt/renewal-hooks/deploy
+install -o root -g root -m 0755 \
+    "$SCRIPT_DIR/certbot-reload-nginx.sh" \
+    /etc/letsencrypt/renewal-hooks/deploy/dft-reload-nginx
 install -o root -g root -m 0644 "$SCRIPT_DIR/nginx-dft.conf" /etc/nginx/sites-available/dft
 install -o root -g root -m 0644 "$SCRIPT_DIR/nginx-dft-http.conf" /etc/nginx/sites-available/dft-http
 

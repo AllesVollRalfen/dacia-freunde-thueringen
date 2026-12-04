@@ -1,45 +1,38 @@
 (function () {
-    console.log("[mobile-menu] loaded");
+    const button = document.querySelector(".mobile-menu-toggle");
+    const nav = document.querySelector("#main-navigation");
 
-    function toggleMenu(event) {
-        const button = event.target.closest(".mobile-menu-toggle");
-
-        if (!button) {
-            return;
-        }
-
-        const nav = document.querySelector("#main-navigation");
-
-        if (!nav) {
-            console.warn("[mobile-menu] main-navigation not found");
-            return;
-        }
-
-        event.preventDefault();
-        event.stopPropagation();
-
-        const isOpen = nav.classList.toggle("is-open");
-
-        button.classList.toggle("is-open", isOpen);
-        button.setAttribute("aria-expanded", String(isOpen));
-
-        console.log("[mobile-menu] clicked", { isOpen });
+    if (!button || !nav) {
+        return;
     }
 
-    document.addEventListener("click", toggleMenu, true);
+    function setOpen(isOpen) {
+        nav.classList.toggle("is-open", isOpen);
+        button.classList.toggle("is-open", isOpen);
+        button.setAttribute("aria-expanded", String(isOpen));
+        button.setAttribute("aria-label", isOpen ? "Menü schließen" : "Menü öffnen");
+    }
 
-    window.mobileMenuDebug = function () {
-        const button = document.querySelector(".mobile-menu-toggle");
-        const nav = document.querySelector("#main-navigation");
+    button.addEventListener("click", function () {
+        setOpen(button.getAttribute("aria-expanded") !== "true");
+    });
 
-        console.log("[mobile-menu] debug", {
-            buttonFound: Boolean(button),
-            navFound: Boolean(nav),
-            navClasses: nav ? nav.className : null
-        });
-
-        if (nav) {
-            nav.classList.toggle("is-open");
+    nav.addEventListener("click", function (event) {
+        if (event.target.closest("a")) {
+            setOpen(false);
         }
-    };
+    });
+
+    document.addEventListener("click", function (event) {
+        if (!nav.contains(event.target) && !button.contains(event.target)) {
+            setOpen(false);
+        }
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            setOpen(false);
+            button.focus();
+        }
+    });
 })();

@@ -70,6 +70,15 @@ Test renewal without changing the live certificate:
 sudo certbot renew --dry-run
 ```
 
+The bootstrap installs a Certbot deploy hook that first validates the complete
+Nginx configuration and then reloads Nginx after a successful renewal. Verify
+that the renewal timer and hook are present:
+
+```bash
+sudo systemctl status certbot.timer --no-pager
+sudo test -x /etc/letsencrypt/renewal-hooks/deploy/dft-reload-nginx
+```
+
 ## 3. Deploy a release
 
 ```bash
@@ -102,6 +111,8 @@ image files, then writes `/srv/dft/.legacy-import-complete`.
 
 ```bash
 sudo systemctl status dft-gunicorn --no-pager
+sudo systemctl is-enabled \
+  dft-gunicorn nginx postgresql certbot.timer dft-backup.timer
 sudo journalctl -u dft-gunicorn -n 100 --no-pager
 sudo nginx -t
 sudo /usr/local/sbin/dft-smoke-check
@@ -129,6 +140,44 @@ sudo journalctl -u dft-backup.service -n 50 --no-pager
 A local backup does not protect against loss of the VPS. Copy completed backup
 directories to an encrypted off-server target and perform a restore drill into
 a temporary PostgreSQL database. Verify `SHA256SUMS` before restoring.
+
+Verify the newest completed backup without touching production data:
+
+```bash
+backup_dir="$(sudo find /var/backups/dft -mindepth 1 -maxdepth 1 \
+  -type d -name '20*T*-*' -printf '%T@ %p\n' | sort -nr | head -n1 | cut -d' ' -f2-)"
+sudo test -n "$backup_dir"
+sudo sh -c 'cd "$1" && sha256sum --check SHA256SUMS' sh "$backup_dir"
+sudo pg_restore --list "$backup_dir/database.dump" >/dev/null
+```
+
+For a non-destructive database restore drill, use a dedicated scratch database.
+The name below is deliberately not the production database:
+
+```bash
+sudo -u postgres dropdb --if-exists dft_restore_test
+sudo -u postgres createdb --owner=dft dft_restore_test
+sudo -u postgres pg_restore \
+  --exit-on-error --no-owner --role=dft \
+  --dbname=dft_restore_test "$backup_dir/database.dump"
+sudo -u postgres psql --dbname=dft_restore_test \
+  --command='SELECT COUNT(*) AS wagtail_pages FROM wagtailcore_page;'
+```
+
+Inspect the media archive in a temporary directory instead of extracting over
+the live uploads:
+
+```bash
+restore_dir="$(mktemp -d /tmp/dft-media-restore.XXXXXX)"
+sudo tar --extract --gzip --file="$backup_dir/media.tar.gz" \
+  --directory="$restore_dir" --no-same-owner --no-same-permissions
+sudo find "$restore_dir/media" -type f | head
+```
+
+Dropping `dft_restore_test` and removing the temporary media directory is safe
+only after the drill has been reviewed. Restoring into the production database
+or `/srv/dft/media` requires an approved maintenance window, a fresh backup and
+the application stopped; never point `pg_restore --clean` at the live database.
 
 ## 7. Rollback
 

@@ -2,7 +2,9 @@
 
 <header class="site-header">
     <div class="nav">
-        <img src="{% static 'home/img/dft_logo.png' %}" class="logo" alt="Dacia Freunde Thüringen">
+        <a class="brand-link" href="/" aria-label="Zur Startseite">
+            <img src="{% static 'home/img/dft_logo.png' %}" class="logo" alt="Dacia Freunde Thüringen">
+        </a>
 
         <button class="mobile-menu-toggle"
                 type="button"
@@ -14,15 +16,16 @@
             <span></span>
         </button>
 
-		<nav id="main-navigation" class="main-nav">
+		<nav id="main-navigation" class="main-nav" aria-label="Hauptnavigation">
             <ul class="nav-links">
-			<a href="/" class="active">Start</a>
-			<a href="/ueber-uns/">Über uns</a>
-			<a href="/team/">Team</a>
-			<a href="/treffen/">Treffen</a>
-			<a href="/galerie/">Galerie</a>
-			<a href="/news/">News</a>
-			<a href="/kontakt/">Kontakt</a>
+				<li><a href="/"{% if request.path == "/" %} class="active" aria-current="page"{% endif %}>Start</a></li>
+				<li><a href="/ueber-uns/"{% if "/ueber-uns/" in request.path %} class="active" aria-current="page"{% endif %}>Über uns</a></li>
+				<li><a href="/team/"{% if "/team/" in request.path %} class="active" aria-current="page"{% endif %}>Team</a></li>
+				<li><a href="/treffen/"{% if "/treffen/" in request.path %} class="active" aria-current="page"{% endif %}>Treffen</a></li>
+				<li><a href="/galerie/"{% if "/galerie/" in request.path %} class="active" aria-current="page"{% endif %}>Galerie</a></li>
+				<li><a href="/news/"{% if "/news/" in request.path %} class="active" aria-current="page"{% endif %}>News</a></li>
+				<li><a href="/kontakt/"{% if "/kontakt/" in request.path %} class="active" aria-current="page"{% endif %}>Kontakt</a></li>
+			</ul>
 		</nav>
     </div>
 

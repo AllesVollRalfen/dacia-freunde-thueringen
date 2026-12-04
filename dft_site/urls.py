@@ -7,11 +7,15 @@ from django.views.generic import RedirectView
 from wagtail.admin import urls as wagtailadmin_urls
 from wagtail import urls as wagtail_urls
 from wagtail.documents import urls as wagtaildocs_urls
+from wagtail.contrib.sitemaps.views import sitemap
 
 from search import views as search_views
+from dft_site.views import robots_txt
 
 urlpatterns = [
     path("favicon.ico", RedirectView.as_view(url="/static/home/img/favicon.png", permanent=False)),
+    path("robots.txt", robots_txt, name="robots_txt"),
+    path("sitemap.xml", sitemap, name="wagtail_sitemap"),
     path("django-admin/", admin.site.urls),
     path("admin/", include(wagtailadmin_urls)),
     path("impressum/", TemplateView.as_view(template_name="home/impressum.html"), name="impressum"),

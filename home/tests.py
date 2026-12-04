@@ -1,4 +1,17 @@
-from home.models import HomePage
+from datetime import date
+
+from django.urls import reverse
+
+from home.models import (
+    EventIndexPage,
+    EventPage,
+    GalleryPage,
+    HomePage,
+    NewsIndexPage,
+    NewsPage,
+    StandardPage,
+    TeamPage,
+)
 
 from wagtail.models import Page, Site
 from wagtail.test.utils import WagtailPageTestCase
@@ -40,3 +53,67 @@ class HomeTests(WagtailPageTestCase):
     def test_homepage_template_used(self):
         response = self.client.get(self.homepage.url)
         self.assertTemplateUsed(response, "home/home_page.html")
+
+    def test_homepage_release_metadata_and_mobile_menu(self):
+        response = self.client.get(self.homepage.url)
+        self.assertContains(response, '<html lang="de">')
+        self.assertContains(response, '<meta name="description"')
+        self.assertContains(response, 'rel="icon"')
+        self.assertContains(response, "home/js/mobile-menu.js")
+        self.assertNotContains(response, "{% static")
+
+    def test_public_page_templates_render(self):
+        standard = StandardPage(title="Über uns", slug="ueber-uns")
+        gallery = GalleryPage(title="Galerie", slug="galerie")
+        team = TeamPage(title="Team", slug="team")
+        news_index = NewsIndexPage(title="News", slug="news")
+        event_index = EventIndexPage(title="Treffen", slug="treffen")
+
+        for page in [standard, gallery, team, news_index, event_index]:
+            self.homepage.add_child(instance=page)
+
+        news = NewsPage(
+            title="Testnachricht",
+            slug="testnachricht",
+            date=date(2026, 12, 4),
+        )
+        news_index.add_child(instance=news)
+
+        event = EventPage(
+            title="Testtreffen",
+            slug="testtreffen",
+            start_date=date(2027, 1, 1),
+        )
+        event_index.add_child(instance=event)
+
+        for page in [standard, gallery, team, news_index, news, event_index, event]:
+            with self.subTest(page=page.title):
+                response = self.client.get(page.url)
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, '<meta name="viewport"')
+                self.assertContains(response, "home/js/mobile-menu.js")
+                self.assertNotContains(response, "{% static")
+
+    def test_release_endpoints(self):
+        robots = self.client.get(
+            reverse("robots_txt"),
+            secure=True,
+            HTTP_HOST="testsite",
+        )
+        self.assertEqual(robots.status_code, 200)
+        self.assertEqual(robots["Content-Type"], "text/plain; charset=utf-8")
+        self.assertContains(robots, "Disallow: /admin/")
+        self.assertContains(robots, "Sitemap: https://testsite/sitemap.xml")
+
+        sitemap = self.client.get(
+            reverse("wagtail_sitemap"),
+            secure=True,
+            HTTP_HOST="testsite",
+        )
+        self.assertEqual(sitemap.status_code, 200)
+        self.assertContains(sitemap, "<urlset")
+
+    def test_custom_404_page(self):
+        response = self.client.get("/diese-seite-gibt-es-nicht/")
+        self.assertEqual(response.status_code, 404)
+        self.assertContains(response, "Seite nicht gefunden", status_code=404)

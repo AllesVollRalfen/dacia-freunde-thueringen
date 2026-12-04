@@ -3,14 +3,17 @@
 
 {% block body_class %}template-searchresults{% endblock %}
 
-{% block title %}Search{% endblock %}
+{% block title %}Suche{% endblock %}
 
 {% block content %}
-<h1>Search</h1>
+<main class="page-content">
+<section class="content-card">
+<h1>Suche</h1>
 
 <form action="{% url 'search' %}" method="get">
-    <input type="text" name="query"{% if search_query %} value="{{ search_query }}"{% endif %}>
-    <input type="submit" value="Search" class="button">
+    <label for="search-query">Suchbegriff</label>
+    <input id="search-query" type="search" name="query"{% if search_query %} value="{{ search_query }}"{% endif %}>
+    <input type="submit" value="Suchen" class="button">
 </form>
 
 {% if search_results %}
@@ -26,13 +29,15 @@
 </ul>
 
 {% if search_results.has_previous %}
-<a href="{% url 'search' %}?query={{ search_query|urlencode }}&amp;page={{ search_results.previous_page_number }}">Previous</a>
+<a href="{% url 'search' %}?query={{ search_query|urlencode }}&amp;page={{ search_results.previous_page_number }}">Zurück</a>
 {% endif %}
 
 {% if search_results.has_next %}
-<a href="{% url 'search' %}?query={{ search_query|urlencode }}&amp;page={{ search_results.next_page_number }}">Next</a>
+<a href="{% url 'search' %}?query={{ search_query|urlencode }}&amp;page={{ search_results.next_page_number }}">Weiter</a>
 {% endif %}
 {% elif search_query %}
-No results found
+<p>Keine Ergebnisse gefunden.</p>
 {% endif %}
+</section>
+</main>
 {% endblock %}

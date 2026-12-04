@@ -3,13 +3,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <title>{{ page.title }} | Dacia Freunde Thüringen</title>
-    <link rel="stylesheet" href="{% static 'home/css/base.css' %}">
-	<link rel="stylesheet" href="{% static 'home/css/layout.css' %}">
-	<link rel="stylesheet" href="{% static 'home/css/components.css' %}">
-	<link rel="stylesheet" href="{% static 'home/css/pages.css' %}">
-	<link rel="stylesheet" href="{% static 'home/css/responsive.css' %}">
+    {% include "includes/site_head.html" %}
 </head>
 <body>
 
@@ -83,6 +77,6 @@
 
 {% include "includes/footer.html" %}
 
-<script src="{% static 'home/js/mobile-menu.js'></script>
+<script src="{% static 'home/js/mobile-menu.js' %}?v=8" defer></script>
 </body>
 </html>

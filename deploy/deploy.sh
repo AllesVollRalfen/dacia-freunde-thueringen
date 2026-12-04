@@ -111,14 +111,21 @@ atomic_link() {
 if [[ -n "$old_release" ]]; then
     atomic_link "$old_release" "$PREVIOUS_LINK"
 fi
-atomic_link "$release_dir" "$CURRENT_LINK"
 
 systemctl daemon-reload
 systemctl enable dft-gunicorn.service >/dev/null
-systemctl restart dft-gunicorn.service
+atomic_link "$release_dir" "$CURRENT_LINK"
 
-if ! /usr/local/sbin/dft-smoke-check; then
+release_healthy=1
+if ! systemctl restart dft-gunicorn.service; then
+    printf 'Gunicorn failed to restart with the new release.\n' >&2
+    release_healthy=0
+elif ! /usr/local/sbin/dft-smoke-check; then
     printf 'New release failed its smoke check.\n' >&2
+    release_healthy=0
+fi
+
+if [[ "$release_healthy" -eq 0 ]]; then
     if [[ -n "$old_release" ]]; then
         printf 'Restoring the previous code symlink. Database migrations are NOT reversed.\n' >&2
         atomic_link "$old_release" "$CURRENT_LINK"

@@ -14,7 +14,15 @@ elif [[ -n "${1:-}" ]]; then
     exit 2
 fi
 
-systemctl is-active --quiet dft-gunicorn.service
+for unit in \
+    postgresql.service \
+    nginx.service \
+    certbot.timer \
+    dft-gunicorn.service \
+    dft-backup.timer; do
+    systemctl is-enabled --quiet "$unit"
+    systemctl is-active --quiet "$unit"
+done
 nginx -t >/dev/null
 [[ -S "$SOCKET" ]]
 [[ -s "$CURRENT/staticfiles.json" || -s "/srv/dft/staticfiles/staticfiles.json" ]]
@@ -41,6 +49,16 @@ if [[ -s /etc/letsencrypt/live/dacia-freunde-thueringen.de/fullchain.pem \
         --output /dev/null \
         "https://$HOSTNAME/healthz"
 
+    read -r http_status http_redirect < <(
+        curl --silent --show-error \
+            --resolve "$HOSTNAME:80:127.0.0.1" \
+            --output /dev/null \
+            --write-out '%{http_code} %{redirect_url}\n' \
+            "http://$HOSTNAME/"
+    )
+    [[ "$http_status" == "301" ]]
+    [[ "$http_redirect" == "https://$HOSTNAME/" ]]
+
     read -r www_status www_redirect < <(
         curl --silent --show-error \
             --resolve "$WWW_HOSTNAME:443:127.0.0.1" \
@@ -56,6 +74,18 @@ if [[ "$public_check" -eq 1 ]]; then
     curl --fail --silent --show-error --output /dev/null "https://$HOSTNAME/healthz"
     curl --fail --silent --show-error --output /dev/null "https://$HOSTNAME/"
     curl --fail --silent --show-error --output /dev/null "https://$HOSTNAME/admin/login/"
+    curl --fail --silent --show-error --output /dev/null "https://$HOSTNAME/robots.txt"
+    curl --fail --silent --show-error --output /dev/null "https://$HOSTNAME/sitemap.xml"
+
+    read -r http_status http_redirect < <(
+        curl --silent --show-error \
+            --output /dev/null \
+            --write-out '%{http_code} %{redirect_url}\n' \
+            "http://$HOSTNAME/"
+    )
+    [[ "$http_status" == "301" ]]
+    [[ "$http_redirect" == "https://$HOSTNAME/" ]]
+
     read -r www_status www_redirect < <(
         curl --silent --show-error \
             --output /dev/null \

@@ -1,0 +1,19 @@
+{% load static %}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% if page.seo_title %}{{ page.seo_title }}{% elif page.hero_title %}{{ page.hero_title }}{% elif page.title %}{{ page.title }}{% else %}Dacia Freunde Thüringen{% endif %}{% if page and page.depth != 2 %} | Dacia Freunde Thüringen{% endif %}</title>
+{% if page.search_description %}
+<meta name="description" content="{{ page.search_description }}">
+{% elif page.intro %}
+<meta name="description" content="{{ page.intro|striptags|truncatechars:160 }}">
+{% else %}
+<meta name="description" content="Dacia Freunde Thüringen – Gemeinschaft, Treffen, Ausfahrten und Neuigkeiten für Dacia-Fans.">
+{% endif %}
+{% if page.full_url %}<link rel="canonical" href="{{ page.full_url }}">{% endif %}
+<meta name="theme-color" content="#445020">
+<link rel="icon" type="image/png" href="{% static 'home/img/favicon.png' %}">
+<link rel="stylesheet" href="{% static 'home/css/base.css' %}">
+<link rel="stylesheet" href="{% static 'home/css/layout.css' %}">
+<link rel="stylesheet" href="{% static 'home/css/components.css' %}">
+<link rel="stylesheet" href="{% static 'home/css/pages.css' %}">
+<link rel="stylesheet" href="{% static 'home/css/responsive.css' %}">
