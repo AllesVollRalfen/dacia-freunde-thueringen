@@ -59,6 +59,8 @@ class HomeTests(WagtailPageTestCase):
         self.assertContains(response, '<html lang="de">')
         self.assertContains(response, '<meta name="description"')
         self.assertContains(response, 'rel="icon"')
+        self.assertContains(response, "fonts.googleapis.com/css2?family=Caveat")
+        self.assertContains(response, "font-awesome/6.7.2/css/all.min.css")
         self.assertContains(response, "home/js/mobile-menu.js")
         self.assertNotContains(response, "{% static")
 
