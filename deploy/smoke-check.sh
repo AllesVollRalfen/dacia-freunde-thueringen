@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+readonly HOSTNAME="dacia-freunde-thueringen.de"
+readonly WWW_HOSTNAME="www.dacia-freunde-thueringen.de"
+readonly SOCKET="/run/dft/gunicorn.sock"
+readonly CURRENT="/srv/dft/current"
+
+public_check=0
+if [[ "${1:-}" == "--public" ]]; then
+    public_check=1
+elif [[ -n "${1:-}" ]]; then
+    printf 'Usage: %s [--public]\n' "$0" >&2
+    exit 2
+fi
+
+systemctl is-active --quiet dft-gunicorn.service
+nginx -t >/dev/null
+[[ -S "$SOCKET" ]]
+[[ -s "$CURRENT/staticfiles.json" || -s "/srv/dft/staticfiles/staticfiles.json" ]]
+
+curl --fail --silent --show-error \
+    --unix-socket "$SOCKET" \
+    --header "Host: $HOSTNAME" \
+    --header 'X-Forwarded-Proto: https' \
+    --output /dev/null \
+    http://localhost/
+
+curl --fail --silent --show-error \
+    --unix-socket "$SOCKET" \
+    --header "Host: $HOSTNAME" \
+    --header 'X-Forwarded-Proto: https' \
+    --output /dev/null \
+    http://localhost/admin/login/
+
+if [[ -s /etc/letsencrypt/live/dacia-freunde-thueringen.de/fullchain.pem \
+    && -s /etc/letsencrypt/live/dacia-freunde-thueringen.de/privkey.pem \
+    && -e /etc/nginx/sites-enabled/dft ]]; then
+    curl --fail --silent --show-error \
+        --resolve "$HOSTNAME:443:127.0.0.1" \
+        --output /dev/null \
+        "https://$HOSTNAME/healthz"
+
+    read -r www_status www_redirect < <(
+        curl --silent --show-error \
+            --resolve "$WWW_HOSTNAME:443:127.0.0.1" \
+            --output /dev/null \
+            --write-out '%{http_code} %{redirect_url}\n' \
+            "https://$WWW_HOSTNAME/"
+    )
+    [[ "$www_status" == "301" ]]
+    [[ "$www_redirect" == "https://$HOSTNAME/" ]]
+fi
+
+if [[ "$public_check" -eq 1 ]]; then
+    curl --fail --silent --show-error --output /dev/null "https://$HOSTNAME/healthz"
+    curl --fail --silent --show-error --output /dev/null "https://$HOSTNAME/"
+    curl --fail --silent --show-error --output /dev/null "https://$HOSTNAME/admin/login/"
+    read -r www_status www_redirect < <(
+        curl --silent --show-error \
+            --output /dev/null \
+            --write-out '%{http_code} %{redirect_url}\n' \
+            "https://$WWW_HOSTNAME/"
+    )
+    [[ "$www_status" == "301" ]]
+    [[ "$www_redirect" == "https://$HOSTNAME/" ]]
+fi
+
+printf 'Smoke checks passed%s.\n' "$([[ "$public_check" -eq 1 ]] && printf ' (including public HTTPS)' || true)"

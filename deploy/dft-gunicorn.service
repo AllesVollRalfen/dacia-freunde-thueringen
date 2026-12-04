@@ -1,0 +1,49 @@
+[Unit]
+Description=Dacia Freunde Thueringen Wagtail application
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+Type=notify
+User=dft
+Group=www-data
+SupplementaryGroups=dft
+WorkingDirectory=/srv/dft/current
+EnvironmentFile=/etc/dft/dft.env
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+RuntimeDirectory=dft
+RuntimeDirectoryMode=0750
+UMask=0007
+ExecStartPre=/srv/dft/current/.venv/bin/python /srv/dft/current/manage.py check --deploy
+ExecStart=/srv/dft/current/.venv/bin/gunicorn \
+    --workers 3 \
+    --threads 2 \
+    --timeout 120 \
+    --graceful-timeout 30 \
+    --keep-alive 5 \
+    --max-requests 1000 \
+    --max-requests-jitter 100 \
+    --bind unix:/run/dft/gunicorn.sock \
+    --access-logfile - \
+    --error-logfile - \
+    dft_site.wsgi:application
+ExecReload=/bin/kill -s HUP $MAINPID
+KillSignal=SIGQUIT
+TimeoutStopSec=45
+Restart=on-failure
+RestartSec=5
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+LockPersonality=true
+RestrictSUIDSGID=true
+ReadWritePaths=/srv/dft/media /run/dft
+
+[Install]
+WantedBy=multi-user.target

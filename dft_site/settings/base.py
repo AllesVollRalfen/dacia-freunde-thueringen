@@ -23,17 +23,11 @@ BASE_DIR = PROJECT_DIR.parent
 ALLOWED_HOSTS = [
     "127.0.0.1",
     "localhost",
-    "dft.ralfhub.org",
-    "dacia-freunde-thueringen.de",
 ]
 
-CSRF_TRUSTED_ORIGINS = [
-    "https://dft.ralfhub.org",
-    "https://dacia-freunde-thueringen.de",
-    "https://www.dacia-freunde-thueringen.de",
-]
+CSRF_TRUSTED_ORIGINS = []
 
-WAGTAILADMIN_BASE_URL = "https://dft.ralfhub.org"
+WAGTAILADMIN_BASE_URL = "http://127.0.0.1:8008"
 
 # Application definition
 
@@ -129,9 +123,9 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/6.0/topics/i18n/
 
-LANGUAGE_CODE = "en-us"
+LANGUAGE_CODE = "de-de"
 
-TIME_ZONE = "UTC"
+TIME_ZONE = "Europe/Berlin"
 
 USE_I18N = True
 

@@ -26,7 +26,7 @@ body {
             rgba(250,250,248,.68) 42%,
             rgba(250,250,248,.12) 100%
         ),
-        url("/static/home/img/hero.jpg") center/cover no-repeat;
+        url("/static/home/img/hero.png") center/cover no-repeat;
 }
 
 .nav {
@@ -949,7 +949,7 @@ footer {
     position: relative;
     background:
         linear-gradient(90deg, rgba(255,255,255,.55), rgba(255,255,255,.05)),
-        url("/static/home/img/hero.jpg") center/cover no-repeat;
+        url("/static/home/img/hero.png") center/cover no-repeat;
 }
 
 .countdown {

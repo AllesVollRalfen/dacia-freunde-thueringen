@@ -1,2 +1,4 @@
 Django>=6,<6.1
 wagtail>=7.4,<7.5
+gunicorn>=25.1,<26
+psycopg[binary]>=3.2,<4

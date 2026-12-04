@@ -46,3 +46,6 @@ build/
 
 # Lokale Projektressourcen / nicht versionieren
 Ressourcen/
+
+# Lokale Release- und Migrationsdaten (DB, Media, Pruefsummen)
+.release-private/
