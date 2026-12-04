@@ -401,7 +401,8 @@
     }
 
     .quote-box {
-        padding: 34px 28px;
+        margin: 35px auto 12px;
+        padding: 44px 28px 40px;
     }
 
     .quote-content {
@@ -411,6 +412,20 @@
     .quote-left,
     .quote-right {
         font-size: 1.5rem;
+    }
+
+    .quote-left {
+        left: 18px;
+        top: 20px;
+    }
+
+    .quote-right {
+        right: 20px;
+        bottom: 18px;
+    }
+
+    main:has(> .quote-box:last-child) {
+        padding-bottom: 18px;
     }
 
     .footer-inner {
