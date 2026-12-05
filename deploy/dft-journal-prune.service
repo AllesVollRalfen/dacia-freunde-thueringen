@@ -1,0 +1,8 @@
+[Unit]
+Description=Rotate and prune only the DFT application journal
+Requires=systemd-journald@dft.service
+After=systemd-journald@dft.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/journalctl --namespace=dft --rotate --vacuum-time=7d

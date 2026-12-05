@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily retention maintenance for the DFT application journal
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+Unit=dft-journal-prune.service
+
+[Install]
+WantedBy=timers.target

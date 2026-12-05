@@ -32,6 +32,7 @@ apt-get install --yes --no-install-recommends \
     libjpeg-dev \
     libpq-dev \
     libwebp-dev \
+    logrotate \
     nginx \
     openssl \
     postgresql \
@@ -136,6 +137,13 @@ runuser -u postgres -- psql --set=ON_ERROR_STOP=1 --file="$sql_file" postgres >/
 rm -f -- "$sql_file"
 trap - EXIT
 
+# Isolated website log retention; never change the global journal retention.
+install -d -o root -g adm -m 0750 /var/log/dft-nginx
+install -d -o root -g root -m 0755 /etc/systemd/journald@dft.conf.d
+install -o root -g root -m 0644 "$SCRIPT_DIR/dft-journald.conf" /etc/systemd/journald@dft.conf.d/60-retention.conf
+install -o root -g root -m 0644 "$SCRIPT_DIR/dft-logrotate.conf" /etc/logrotate.d/dft-nginx
+install -o root -g root -m 0644 "$SCRIPT_DIR/dft-journal-prune.service" /etc/systemd/system/dft-journal-prune.service
+install -o root -g root -m 0644 "$SCRIPT_DIR/dft-journal-prune.timer" /etc/systemd/system/dft-journal-prune.timer
 install -o root -g root -m 0644 "$SCRIPT_DIR/dft-gunicorn.service" /etc/systemd/system/dft-gunicorn.service
 install -o root -g root -m 0644 "$SCRIPT_DIR/dft-backup.service" /etc/systemd/system/dft-backup.service
 install -o root -g root -m 0644 "$SCRIPT_DIR/dft-backup.timer" /etc/systemd/system/dft-backup.timer
@@ -149,7 +157,10 @@ install -o root -g root -m 0644 "$SCRIPT_DIR/nginx-dft.conf" /etc/nginx/sites-av
 install -o root -g root -m 0644 "$SCRIPT_DIR/nginx-dft-http.conf" /etc/nginx/sites-available/dft-http
 
 systemctl daemon-reload
-systemctl enable --now dft-backup.timer
+systemctl enable --now dft-backup.timer logrotate.timer dft-journal-prune.timer
+if systemctl is-active --quiet systemd-journald@dft.service; then
+    systemctl restart systemd-journald@dft.service
+fi
 
 if [[ -L /etc/nginx/sites-enabled/default ]]; then
     unlink /etc/nginx/sites-enabled/default

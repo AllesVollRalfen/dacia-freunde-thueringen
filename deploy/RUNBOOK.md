@@ -92,6 +92,38 @@ pre-deploy backup when replacing an existing release, applies migrations,
 collects static files, switches the `current` symlink atomically, restarts
 Gunicorn and performs local smoke checks.
 
+### Apply the privacy configuration on an existing VPS
+
+Before deploying a release containing the new privacy notice, apply the
+updated bootstrap from the same Git revision. A regular code deployment alone
+does not install the revised Nginx configuration, systemd units or logrotate rules.
+
+```bash
+sudo bash ./deploy/bootstrap-ubuntu.sh
+sudo bash ./deploy/deploy.sh /absolute/path/to/project
+sudo nginx -t
+sudo logrotate --debug /etc/logrotate.d/dft-nginx
+sudo systemctl is-enabled logrotate.timer dft-journal-prune.timer dft-backup.timer
+sudo systemctl start dft-journal-prune.service
+sudo systemctl status dft-journal-prune.service --no-pager
+sudo journalctl --namespace=dft -u dft-gunicorn -n 20 --no-pager
+sudo ls -l /var/log/dft-nginx
+```
+
+Check that a normal request writes to the dedicated Nginx access log without
+query strings and that Gunicorn errors reach the isolated journal. Nginx
+rotates daily with six archived files plus the active file; the dedicated
+journal uses daily rotation/pruning and a seven-day retention target. Rotation
+is file-based, not per-entry; verify the oldest retained data after a full
+rotation cycle and investigate timer failures. Historical entries in shared
+Nginx logs and the default journal are not migrated or purged automatically.
+Review their retention separately; do not delete unrelated system logs.
+Review any additional service or off-server logging separately. For specific
+security incidents preserve only the necessary evidence separately, restrict
+access, document the purpose and establish an incident-specific deletion date.
+Do not consider the public privacy notice final until the operational checks
+in deploy/PRIVACY.md are completed.
+
 ## 4. Import existing content and media
 
 Run exactly once against a fresh PostgreSQL database:
@@ -113,7 +145,7 @@ image files, then writes `/srv/dft/.legacy-import-complete`.
 sudo systemctl status dft-gunicorn --no-pager
 sudo systemctl is-enabled \
   dft-gunicorn nginx postgresql certbot.timer dft-backup.timer
-sudo journalctl -u dft-gunicorn -n 100 --no-pager
+sudo journalctl --namespace=dft -u dft-gunicorn -n 100 --no-pager
 sudo nginx -t
 sudo /usr/local/sbin/dft-smoke-check
 sudo systemctl status dft-backup.timer --no-pager
@@ -130,7 +162,7 @@ persistence after a Gunicorn restart.
 
 ## 6. Backups and restore drills
 
-Local backups are written to `/var/backups/dft` and retained for 14 days.
+Local backups are written to `/var/backups/dft`. Completed backups older than 14 days are removed after a successful backup; monitor the nightly timer and failures to ensure retention. Apply an equivalent documented retention rule to any off-server copies.
 
 ```bash
 sudo systemctl start dft-backup.service

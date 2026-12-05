@@ -7,7 +7,7 @@ readonly ENV_FILE="/etc/dft/dft.env"
 readonly BACKUP_ROOT="/var/backups/dft"
 readonly MEDIA_DIR="/srv/dft/media"
 readonly CURRENT_LINK="/srv/dft/current"
-readonly RETENTION_DAYS="${RETENTION_DAYS:-14}"
+readonly RETENTION_DAYS=14
 
 die() {
     printf 'ERROR: %s\n' "$*" >&2
@@ -100,6 +100,6 @@ done < <(
         -type d \
         -regextype posix-extended \
         -regex '.*/[0-9]{8}T[0-9]{6}Z-[0-9]+' \
-        -mtime "+$RETENTION_DAYS" \
+        ! -newermt "$RETENTION_DAYS days ago" \
         -print0
 )

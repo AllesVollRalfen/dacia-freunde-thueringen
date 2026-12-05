@@ -15,6 +15,7 @@ Environment=PYTHONDONTWRITEBYTECODE=1
 RuntimeDirectory=dft
 RuntimeDirectoryMode=0750
 UMask=0007
+LogNamespace=dft
 ExecStartPre=/srv/dft/current/.venv/bin/python /srv/dft/current/manage.py check --deploy
 ExecStart=/srv/dft/current/.venv/bin/gunicorn \
     --workers 3 \
@@ -25,7 +26,6 @@ ExecStart=/srv/dft/current/.venv/bin/gunicorn \
     --max-requests 1000 \
     --max-requests-jitter 100 \
     --bind unix:/run/dft/gunicorn.sock \
-    --access-logfile - \
     --error-logfile - \
     dft_site.wsgi:application
 ExecReload=/bin/kill -s HUP $MAINPID
