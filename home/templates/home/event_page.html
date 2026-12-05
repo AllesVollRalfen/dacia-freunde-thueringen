@@ -65,6 +65,15 @@
             {{ page.body|richtext }}
         </div>
 
+        <aside class="event-body" aria-label="Datenschutzhinweis zu Treffen">
+            <h2>Hinweis zu Foto- und Videoaufnahmen</h2>
+            <p>Bei unseren Treffen können Fotos und Videos zur Dokumentation und Berichterstattung entstehen.
+                Die Teilnahme ist keine Einwilligung. Wenn du nicht aufgenommen werden möchtest,
+                wende dich bitte an das Organisationsteam. Du kannst selbstverständlich auch ohne
+                Fotoeinwilligung teilnehmen.</p>
+            <p><a href="{% url 'datenschutz' %}#veranstaltungsfotos">Datenschutzinformationen zu Veranstaltungsaufnahmen</a></p>
+        </aside>
+
         <p>
             <a class="event-btn" href="/treffen/">
                 ← Zurück zur Übersicht
