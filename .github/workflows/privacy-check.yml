@@ -1,0 +1,32 @@
+name: DFT privacy release verification
+on:
+  push:
+    branches:
+      - check/rechtliches-2026-12-05
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Bash syntax
+        run: for script in deploy/*.sh; do bash -n "$script"; done
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Django checks and tests
+        run: |
+          python manage.py check --settings=dft_site.settings.dev
+          python manage.py test --settings=dft_site.settings.dev
+      - name: Production collectstatic
+        env:
+          DJANGO_SECRET_KEY: temporary-ci-key-not-for-production-123456789012345678901234567890
+          POSTGRES_DB: ci
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          STATIC_ROOT: /tmp/dft-ci-static
+        run: python manage.py collectstatic --settings=dft_site.settings.production --noinput
