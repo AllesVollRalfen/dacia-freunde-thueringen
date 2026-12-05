@@ -20,7 +20,7 @@ urlpatterns = [
     path("admin/", include(wagtailadmin_urls)),
     path("impressum/", TemplateView.as_view(template_name="home/impressum.html"), name="impressum"),
     path("datenschutz/", TemplateView.as_view(template_name="home/datenschutz.html"), name="datenschutz"),
-    path("haftungsausschluss/", TemplateView.as_view(template_name="home/haftungsausschluss.html"), name="haftungsausschluss"),
+    path("haftungsausschluss/", RedirectView.as_view(pattern_name="impressum", permanent=True), name="haftungsausschluss"),
     path("documents/", include(wagtaildocs_urls)),
     path("search/", search_views.search, name="search"),
 ]

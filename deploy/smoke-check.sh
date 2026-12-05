@@ -41,6 +41,28 @@ curl --fail --silent --show-error \
     --output /dev/null \
     http://localhost/admin/login/
 
+for legal_path in impressum datenschutz; do
+    legal_status="$(curl --fail --silent --show-error \
+        --unix-socket "$SOCKET" \
+        --header "Host: $HOSTNAME" \
+        --header 'X-Forwarded-Proto: https' \
+        --output /dev/null --write-out '%{http_code}' \
+        "http://localhost/$legal_path/")"
+    [[ "$legal_status" == "200" ]]
+done
+
+read -r disclaimer_status disclaimer_location < <(
+    curl --silent --show-error \
+        --unix-socket "$SOCKET" \
+        --header "Host: $HOSTNAME" \
+        --header 'X-Forwarded-Proto: https' \
+        --output /dev/null \
+        --write-out '%{http_code} %{redirect_url}\n' \
+        http://localhost/haftungsausschluss/
+)
+[[ "$disclaimer_status" == "301" ]]
+[[ "$disclaimer_location" == "http://localhost/impressum/" ]]
+
 if [[ -s /etc/letsencrypt/live/dacia-freunde-thueringen.de/fullchain.pem \
     && -s /etc/letsencrypt/live/dacia-freunde-thueringen.de/privkey.pem \
     && -e /etc/nginx/sites-enabled/dft ]]; then

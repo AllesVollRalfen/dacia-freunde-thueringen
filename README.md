@@ -30,7 +30,6 @@ Die Seite basiert auf Django und Wagtail CMS. Inhalte wie Seiten, Bilder, Artike
 
 \- Datenschutz
 
-\- Haftungsausschluss
 
 \- Impressum
 

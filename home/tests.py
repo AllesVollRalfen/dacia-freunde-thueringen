@@ -131,7 +131,7 @@ class HomeTests(WagtailPageTestCase):
         self.assertContains(response, "Seite nicht gefunden", status_code=404)
 
     def test_legal_pages_use_local_assets(self):
-        for name in ("impressum", "datenschutz", "haftungsausschluss"):
+        for name in ("impressum", "datenschutz"):
             with self.subTest(page=name):
                 response = self.client.get(reverse(name))
                 self.assertEqual(response.status_code, 200)
@@ -139,3 +139,15 @@ class HomeTests(WagtailPageTestCase):
                 self.assertContains(response, "home/vendor/fontawesome/css/all.min.css")
                 for host in ("fonts.googleapis.com", "fonts.gstatic.com", "cdnjs.cloudflare.com"):
                     self.assertNotContains(response, host)
+
+    def test_legacy_disclaimer_redirects_to_imprint(self):
+        response = self.client.get(reverse("haftungsausschluss"))
+        self.assertRedirects(response, reverse("impressum"), status_code=301)
+
+    def test_footer_has_only_current_legal_links(self):
+        response = self.client.get(reverse("impressum"))
+        self.assertContains(response, f'href="{reverse("impressum")}"')
+        self.assertContains(response, f'href="{reverse("datenschutz")}"')
+        self.assertNotContains(response, f'href="{reverse("haftungsausschluss")}"')
+        self.assertContains(response, "Externe Links")
+        self.assertContains(response, "Technische Informationen")
