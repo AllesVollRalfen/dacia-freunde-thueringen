@@ -710,6 +710,13 @@
         white-space: nowrap !important;
     }
 
+    .stats-bar .stat-region strong {
+        font-size: 1rem !important;
+        font-size: min(1.6rem, 12cqi) !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere;
+    }
+
     .stat-label,
     .stats span,
     .stats-bar span,
