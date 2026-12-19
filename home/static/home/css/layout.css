@@ -119,8 +119,11 @@ footer {
 }
 
 .footer-brand img {
-    width: 190px;
-    filter: brightness(0) invert(1);
+    width: 220px;
+    max-width: 100%;
+    height: auto;
+    filter: none;
+    display: block;
 }
 
 .footer-brand p,
