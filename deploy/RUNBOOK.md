@@ -79,6 +79,10 @@ sudo systemctl status certbot.timer --no-pager
 sudo test -x /etc/letsencrypt/renewal-hooks/deploy/dft-reload-nginx
 ```
 
+## Production deploy per GitHub Actions
+
+Der manuell startbare GitHub-Actions-Workflow (mit dediziertem, eingeschränktem SSH-Deploy-Schlüssel) ist in [GITHUB_ACTIONS.md](GITHUB_ACTIONS.md) beschrieben. Die dortige einmalige Server-/Secret-Einrichtung ist erforderlich, bevor der erste Workflow gestartet werden kann. Bestehende manuelle Deploys über das folgende Skript bleiben weiterhin möglich.
+
 ## 3. Deploy a release
 
 ```bash
