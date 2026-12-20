@@ -1,0 +1,75 @@
+name: DFT Production Deploy
+
+# Production changes are released only after an explicit click in GitHub Actions.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dft-production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy main to STRATO VPS
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 30
+
+    steps:
+      - name: Deploy reviewed commit over locked-down SSH
+        shell: bash
+        env:
+          TARGET_REF: ${{ github.ref }}
+          TARGET_SHA: ${{ github.sha }}
+          DFT_HOST: ${{ secrets.DFT_DEPLOY_HOST }}
+          DFT_PORT: ${{ secrets.DFT_DEPLOY_PORT }}
+          DFT_PRIVATE_KEY: ${{ secrets.DFT_DEPLOY_PRIVATE_KEY }}
+          DFT_KNOWN_HOSTS: ${{ secrets.DFT_DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -Eeuo pipefail
+          umask 077
+
+          if [[ "$TARGET_REF" != "refs/heads/main" ]]; then
+            echo "::error::Only the main branch may deploy to production."
+            exit 1
+          fi
+
+          if [[ ! "$TARGET_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Invalid Git commit SHA."
+            exit 1
+          fi
+
+          if [[ -z "$DFT_HOST" || -z "$DFT_PRIVATE_KEY" || -z "$DFT_KNOWN_HOSTS" ]]; then
+            echo "::error::Configure the DFT_DEPLOY_HOST, DFT_DEPLOY_PRIVATE_KEY and DFT_DEPLOY_KNOWN_HOSTS secrets first (see deploy/GITHUB_ACTIONS.md)."
+            exit 1
+          fi
+
+          port="${DFT_PORT:-22}"
+          if [[ ! "$port" =~ ^[0-9]{1,5}$ ]] || (( 10#$port < 1 || 10#$port > 65535 )); then
+            echo "::error::Invalid DFT_DEPLOY_PORT."
+            exit 1
+          fi
+
+          temp_dir="$(mktemp -d)"
+          trap 'rm -rf -- "$temp_dir"' EXIT
+          printf '%s\n' "$DFT_PRIVATE_KEY" > "$temp_dir/key"
+          printf '%s\n' "$DFT_KNOWN_HOSTS" > "$temp_dir/known_hosts"
+          chmod 600 "$temp_dir/key" "$temp_dir/known_hosts"
+
+          echo "Deploying reviewed main commit: $TARGET_SHA"
+          ssh -F /dev/null \
+            -i "$temp_dir/key" \
+            -p "$port" \
+            -o BatchMode=yes \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$temp_dir/known_hosts" \
+            -o ConnectTimeout=20 \
+            -o ServerAliveInterval=30 \
+            -o RequestTTY=no \
+            "dft-ci@$DFT_HOST" "deploy $TARGET_SHA"
+
+          echo "Production deployment and server-side smoke checks completed."
