@@ -31,6 +31,10 @@ IFS= read -r key_line < "$1" || die "Could not read the public key."
 if ! id -u dft-ci >/dev/null 2>&1; then
     useradd --system --home-dir "$HOME_DIR" --create-home --shell /bin/bash dft-ci
 fi
+# An invalid password hash disables password logins while allowing the SSH public key.
+# An exclamation-mark locked account can be rejected outright by OpenSSH on Ubuntu.
+usermod --password "*" dft-ci
+usermod --shell /bin/bash dft-ci
 install -d -o dft-ci -g dft-ci -m 0700 "$HOME_DIR"
 install -d -o dft-ci -g dft-ci -m 0700 "$HOME_DIR/.ssh"
 
