@@ -1,6 +1,7 @@
 from datetime import timedelta
 from tempfile import TemporaryDirectory
 
+from django.conf import settings
 from django.contrib.staticfiles import finders
 from django.core.files import File
 from django.templatetags.static import static
@@ -18,7 +19,18 @@ class WebsiteImageTests(WagtailPageTestCase):
         super().setUp()
         media = TemporaryDirectory()
         self.addCleanup(media.cleanup)
-        self.enterContext(self.settings(MEDIA_ROOT=media.name))
+        # SQLite can reuse IDs for identical files after a test transaction rolls back.
+        # Keep Wagtail's cached rendition URLs scoped to the matching media directory.
+        self.enterContext(self.settings(
+            MEDIA_ROOT=media.name,
+            CACHES={
+                **settings.CACHES,
+                "renditions": {
+                    "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+                    "LOCATION": media.name,
+                },
+            },
+        ))
         self.site = Site.objects.get(is_default_site=True)
         self.home = self.site.root_page.specific
         self.images = WebsiteImages.for_site(self.site)
@@ -77,6 +89,8 @@ class WebsiteImageTests(WagtailPageTestCase):
         for field in WebsiteImages.select_related:
             setattr(self.images, field, self.image(field))
         self.images.save()
+        for field in WebsiteImages.select_related:
+            self.assertIn(f"/{field}.", getattr(self.images, f"{field}_url"))
 
         response = self.client.get("/")
         self.assertContains(response, f"--hero-image: url('{self.images.hero_image_url}')")
