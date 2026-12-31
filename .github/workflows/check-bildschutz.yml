@@ -1,0 +1,150 @@
+name: Test DFT image protection
+on:
+  push:
+    branches: [check/bildschutz]
+permissions:
+  contents: read
+
+jobs:
+  images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install project
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install -q -r requirements.txt playwright
+      - name: Check Django, Wagtail and editor permissions
+        run: |
+          source .venv/bin/activate
+          python manage.py check
+          python manage.py makemigrations --dry-run --check
+          python manage.py test -v 2
+          python manage.py migrate --noinput > /dev/null
+          python manage.py collectstatic --noinput
+      - name: Check production nginx rules with local media
+        run: |
+          source .venv/bin/activate
+          if ! command -v nginx >/dev/null; then
+            sudo apt-get -qq update
+            sudo apt-get -qq install --no-install-recommends -y nginx
+          fi
+          python manage.py shell <<'PY'
+          from datetime import date
+          from pathlib import Path
+          from django.contrib.staticfiles import finders
+          from django.core.files import File
+          from wagtail.models import Site
+          from wagtail.images import get_image_model
+          from home.models import EventPage, GalleryPage, GalleryImage, WebsiteImages
+          site = Site.objects.get(is_default_site=True)
+          home = site.root_page.specific
+          with open(finders.find("home/img/hero.png"),"rb") as f:
+              photo = get_image_model().objects.create(title="Testfoto", file=File(f,name="club.png"))
+          home.add_child(instance=EventPage(title="Test",slug="test",start_date=date(2099,1,1),image=photo))
+          gallery = GalleryPage(title="Galerie",slug="galerie")
+          gallery.gallery_images.add(GalleryImage(image=photo, caption="DFT"))
+          home.add_child(instance=gallery)
+          settings = WebsiteImages.for_site(site)
+          settings.hero_image = photo
+          settings.event_background = photo
+          settings.save()
+          print("Fixture",photo.file.url,photo.get_rendition("original").url)
+          assert photo.get_rendition("original").url == "/media/images/club.original.png"
+          photo.get_rendition("fill-600x420")
+          Path("media/wagtail_uploads").mkdir(exist_ok=True)
+          Path("media/wagtail_uploads/test.png").write_bytes(b"test")
+          Path("media/images/club.original_a1bcdef.png").write_bytes(b"test")
+          PY
+          t="$RUNNER_TEMP/fixture"
+          mkdir -p "$t"
+          openssl req -nodes -x509 -newkey rsa:2048 -keyout "$t/privkey.pem" -out "$t/fullchain.pem" -days 1 -subj /CN=localhost 2>/dev/null
+          sed -e 's/\(listen .*\)443 ssl/\18443 ssl/' -e 's/\(listen .*\)80;/\18080;/' \
+            -e "s|/etc/letsencrypt/live/dacia-freunde-thueringen.de|$t|g" \
+            -e "s|/var/log/dft-nginx/|$t/|g" -e 's|unix:/run/dft/gunicorn.sock|127.0.0.1:8008|g' \
+            -e "s|/srv/dft/media/|$PWD/media/|g;s|/srv/dft/staticfiles/|$PWD/static/|g" \
+            -e 's/server_name dacia-freunde-thueringen.de;/server_name 127.0.0.1;/' \
+            deploy/nginx-dft.conf > "$t/site.conf"
+          cat > "$t/nginx.conf" <<END
+          pid $t/nginx.pid;
+          error_log $t/error.log;
+          events {}
+          http {
+            include /etc/nginx/mime.types;
+            access_log off;
+            client_body_temp_path $t/body;
+            proxy_temp_path $t/proxy;
+            fastcgi_temp_path $t/fcgi;
+            uwsgi_temp_path $t/uwsgi;
+            scgi_temp_path $t/scgi;
+            include $t/site.conf;
+          }
+          END
+          nginx -t -p "$t/" -c "$t/nginx.conf" -e "$t/startup.log"
+          python manage.py runserver 127.0.0.1:8008 --noreload >"$t/django.log" 2>&1 &
+          server=$!
+          trap 'kill "$server"; if [ -s "$t/nginx.pid" ]; then kill "$(cat "$t/nginx.pid")"; fi' EXIT
+          curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8008/ -o /dev/null
+          nginx -p "$t/" -c "$t/nginx.conf" -e "$t/startup.log"
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          import ssl
+          import urllib.request as url
+          from urllib.error import HTTPError
+          def check(base,path,status,dest="",method="GET"):
+              req = url.Request(base+path,method=method)
+              if dest:
+                  req.add_header("Sec-Fetch-Dest",dest)
+              try:
+                  r = url.urlopen(req,context=ssl._create_unverified_context())
+              except HTTPError as e:
+                  r = e
+              with r:
+                  assert r.status==status,(path, r.status, status)
+                  if r.status == 200 and dest=="image":
+                      assert "Sec-Fetch-Dest" in r.headers.get("Vary","")
+                      assert r.headers.get("X-Content-Type-Options")=="nosniff"
+          site = "https://127.0.0.1:8443"
+          for path in ("/media/original_images/club.png", "/media/images/club.original.png", "/media/images/club.original_a1bcdef.png", "/media/wagtail_uploads/test.png"):
+              for base in (site,"http://127.0.0.1:8008"):
+                  check(base,path,404)
+                  check(base,path,404,"image","HEAD")
+          for path in ("/static/home/img/hero.png", "/media/images/club.fill-600x420.png"):
+              check(site,path,200,"image")
+              check(site,path,200)
+              check(site,path,404,"document")
+          print("Originals, cache headers, thumbnails and direct navigation OK")
+          with sync_playwright() as pw:
+              browser = pw.chromium.launch(channel="chrome")
+              for width in (390,1440):
+                  page = browser.new_page(viewport={"width":width,"height":920}, has_touch=width<500,ignore_https_errors=True)
+                  errors = []
+                  page.on("pageerror",lambda e: errors.append(str(e)))
+                  page.on("response", lambda r: errors.append((r.status,r.url)) if r.status>=400 else None)
+                  for path in ("/", "/test/", "/galerie/", "/impressum/"):
+                      assert page.goto(site+path,wait_until="networkidle").status==200
+                      assert page.locator("img").evaluate_all("(els)=>els.length>0&&els.every(img=>img.complete && img.naturalWidth>0 && !img.src.includes('.original.') && !img.src.includes('original_images/'))")
+                      assert page.locator(".site-header").evaluate("el=>getComputedStyle(el).backgroundImage.includes('club.')")
+                      def allowed(selector,evt):
+                          return page.locator(selector).first.evaluate("(el,t)=>el.dispatchEvent(new MouseEvent(t,{bubbles:true,cancelable:true}))",evt)
+                      assert allowed("h1","contextmenu") and allowed(".nav-links a","contextmenu")
+                      if path == "/":
+                          link = page.locator(".gallery-highlight-item").first
+                          assert link.get_attribute("draggable")=="false"
+                          link.click()
+                          page.wait_for_url("**/galerie/")
+                      if path=="/galerie/":
+                          assert not allowed(".gallery-item img","contextmenu")
+                          assert not allowed(".gallery-item img","dragstart")
+                          assert allowed("figcaption","contextmenu")
+                          assert page.locator(".gallery-item img").evaluate("el=>getComputedStyle(el).userSelect==='none'")
+                      if path=="/test/":
+                          assert "max-1600x1200" in page.locator(".event-hero-image img").get_attribute("src")
+                      assert not errors,errors
+                      print("OK",width,path)
+                  page.close()
+              browser.close()
+          PY
