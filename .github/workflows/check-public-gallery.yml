@@ -1,0 +1,50 @@
+name: Check published DFT gallery
+on:
+  push:
+    branches: [check/release-753f086]
+permissions: {}
+jobs:
+  check:
+    if: github.actor == 'AllesVollRalfen' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Verify the served site and the image navigation policy
+        run: |
+          python3 - <<'PY'
+          import urllib.request, urllib.error, urllib.parse
+          from html.parser import HTMLParser
+          site = 'https://dacia-freunde-thueringen.de'
+          class Gallery(HTMLParser):
+              script = preview = None
+              def handle_starttag(self, tag, attrs):
+                  src = dict(attrs).get("src") or ""
+                  if tag == 'script' and src.startswith('/static/home/js/image-protection.'):
+                      self.script = src
+                  if tag == 'img' and src.startswith('/media/images/') and 'fill-600x420' in src:
+                      self.preview = src
+          gallery = Gallery()
+          with urllib.request.urlopen(site+'/galerie/',timeout=10) as r:
+              html=r.read().decode()
+              assert r.status==200 and "gallery-grid" in html
+              assert '/media/original_images/' not in html and '.original.' not in html
+              gallery.feed(html)
+          print('Site gallery HTTP 200, no original URLs. Script:', gallery.script)
+          assert gallery.script and gallery.preview
+          with urllib.request.urlopen(site+gallery.script,timeout=10) as r:
+              js=r.read()
+              assert r.status == 200 and b'contextmenu' in js and b'dragstart' in js
+          print('Image protection script OK')
+          def status(dest):
+              req=urllib.request.Request(site+gallery.preview, method='HEAD',headers={'Sec-Fetch-Dest':dest})
+              try:
+                  with urllib.request.urlopen(req,timeout=10) as r:
+                      print('Thumbnail',dest,r.status,'Vary:',r.headers.get('Vary'))
+                      return r.status
+              except urllib.error.HTTPError as e:
+                  print('Thumbnail',dest,e.code)
+                  return e.code
+          assert status('image')==200
+          if status('document')!=404:
+              print('::warning::Nginx picture navigation rule is not active yet')
+          PY
