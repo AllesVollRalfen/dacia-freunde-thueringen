@@ -1,0 +1,26 @@
+name: Test CMS images
+
+on:
+  push:
+    branches:
+      - feature/cms-bilder
+
+permissions:
+  contents: read
+
+jobs:
+  wagtail:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install -r requirements.txt
+      - run: .venv/bin/python manage.py check
+      - run: .venv/bin/python manage.py makemigrations --check --dry-run
+      - run: .venv/bin/python manage.py migrate --noinput
+      - run: .venv/bin/python manage.py test -v 2
+      - run: .venv/bin/python manage.py collectstatic --noinput
