@@ -54,7 +54,11 @@ jobs:
           settings.save()
           print("Fixture",photo.file.url,photo.get_rendition("original").url)
           assert photo.get_rendition("original").url == "/media/images/club.original.png"
-          photo.get_rendition("fill-600x420")
+          thumbnail = photo.get_rendition("fill-600x420")
+          print("Actual gallery thumbnail",thumbnail.url)
+          Path("gallery-url.txt").write_text(thumbnail.url)
+          assert Path(thumbnail.file.path).is_file()
+          assert Path(photo.file.path).is_file()
           Path("media/wagtail_uploads").mkdir(exist_ok=True)
           Path("media/wagtail_uploads/test.png").write_bytes(b"test")
           Path("media/images/club.original_a1bcdef.png").write_bytes(b"test")
@@ -90,6 +94,7 @@ jobs:
           curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8008/ -o /dev/null
           nginx -p "$t/" -c "$t/nginx.conf" -e "$t/startup.log"
           python - <<'PY'
+          from pathlib import Path
           from playwright.sync_api import sync_playwright
           import ssl
           import urllib.request as url
@@ -103,7 +108,7 @@ jobs:
               except HTTPError as e:
                   r = e
               with r:
-                  assert r.status==status,(path, r.status, status)
+                  assert r.status==status,(base,path,method,dest,r.status,status)
                   if r.status == 200 and dest=="image":
                       assert "Sec-Fetch-Dest" in r.headers.get("Vary","")
                       assert r.headers.get("X-Content-Type-Options")=="nosniff"
@@ -112,7 +117,7 @@ jobs:
               for base in (site,"http://127.0.0.1:8008"):
                   check(base,path,404)
                   check(base,path,404,"image","HEAD")
-          for path in ("/static/home/img/hero.png", "/media/images/club.fill-600x420.png"):
+          for path in ("/static/home/img/hero.png", Path("gallery-url.txt").read_text()):
               check(site,path,200,"image")
               check(site,path,200)
               check(site,path,404,"document")
