@@ -1,12 +1,124 @@
 from django.db import models
+from django.templatetags.static import static
 from django.utils import timezone
 
 from modelcluster.fields import ParentalKey
 
 from wagtail.models import Page, Orderable
 from wagtail.fields import RichTextField
-from wagtail.admin.panels import FieldPanel, InlinePanel
-from wagtail.images.models import Image
+from wagtail.admin.panels import FieldPanel, InlinePanel, MultiFieldPanel
+from wagtail.contrib.settings.models import BaseSiteSetting, register_setting
+from wagtail.images.models import Image, SourceImageIOError
+
+
+def _website_image(label):
+    return models.ForeignKey(
+        Image, verbose_name=label, null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="+",
+    )
+
+
+def _image_url(image, spec, fallback):
+    if image:
+        try:
+            return image.get_rendition(spec).url
+        except SourceImageIOError:
+            # Keep the site usable if a media file is missing after a restore.
+            pass
+    return static(f"home/img/{fallback}")
+
+
+@register_setting(icon="image")
+class WebsiteImages(BaseSiteSetting):
+    logo = _website_image("Hauptlogo in der Navigation")
+    favicon = _website_image("Browser-Symbol (Favicon)")
+    hero_image = _website_image("Titelbild im Kopfbereich")
+    hero_watermark = _website_image("Wasserzeichen im Kopfbereich")
+    page_watermark = _website_image("Wasserzeichen neben dem Seitentitel")
+    intro_image = _website_image("Foto bei „Wer wir sind“")
+    event_background = _website_image("Hintergrund des Countdowns")
+    quote_watermark = _website_image("Wasserzeichen im Zitat")
+    footer_logo = _website_image("Logo in der Fußzeile")
+    footer_map = _website_image("Grafik rechts in der Fußzeile")
+
+    # Load the optional images in the same query as the site settings.
+    select_related = [
+        "logo", "favicon", "hero_image", "hero_watermark", "page_watermark",
+        "intro_image", "event_background", "quote_watermark", "footer_logo", "footer_map",
+    ]
+
+    panels = [
+        MultiFieldPanel([
+            FieldPanel("logo", help_text=(
+                "Am besten mit transparentem Hintergrund. Dieses Logo wird auch für "
+                "die Fußzeile und alle Wasserzeichen verwendet, sofern dort kein eigenes Bild gewählt ist."
+            )),
+            FieldPanel("favicon", help_text="Quadratisches Motiv für den Browser-Tab, mindestens 64 × 64 Pixel."),
+        ], heading="Logo und Browser-Symbol"),
+        MultiFieldPanel([
+            FieldPanel("hero_image", help_text=(
+                "Breites Querformat für alle Seiten. Der Text steht links, das Hauptmotiv sollte rechts liegen."
+            )),
+            FieldPanel("hero_watermark", help_text="Dezentes Motiv rechts über dem Titelbild."),
+            FieldPanel("page_watermark", help_text="Für Standardseiten, Team, Galerie, News- und Treffenübersicht."),
+        ], heading="Kopfbereich und Unterseiten"),
+        MultiFieldPanel([
+            FieldPanel("intro_image", help_text="Foto neben dem Begrüßungstext. Ein Querformat eignet sich besonders gut."),
+            FieldPanel("event_background", help_text=(
+                "Erscheint bei „Nächstes Treffen“, sobald ein zukünftiger Termin vorliegt. "
+                "Das Foto des Termins selbst bleibt unverändert."
+            )),
+            FieldPanel("quote_watermark", help_text="Hinter dem Zitat am Ende der Startseite."),
+        ], heading="Startseite"),
+        MultiFieldPanel([
+            FieldPanel("footer_logo", help_text="Optionales Logo für den dunklen Hintergrund."),
+            FieldPanel("footer_map", help_text="Ersetzt die Thüringen-Karte auf großen Bildschirmen."),
+        ], heading="Fußzeile"),
+    ]
+
+    class Meta:
+        verbose_name = "Website-Bilder"
+        verbose_name_plural = "Website-Bilder"
+
+    @property
+    def logo_url(self):
+        return _image_url(self.logo, "max-600x360", "dft_logo.webp")
+
+    @property
+    def favicon_url(self):
+        return _image_url(self.favicon, "fill-64x64|format-png", "favicon.png")
+
+    @property
+    def hero_image_url(self):
+        return _image_url(self.hero_image, "max-2560x1600", "hero.png")
+
+    @property
+    def hero_watermark_url(self):
+        return _image_url(self.hero_watermark or self.logo, "max-860x600", "dft_logo.webp")
+
+    @property
+    def page_watermark_url(self):
+        return _image_url(self.page_watermark or self.logo, "max-520x360", "dft_logo_black.png")
+
+    @property
+    def intro_image_url(self):
+        return _image_url(self.intro_image, "fill-1350x720", "hero.png")
+
+    @property
+    def event_background_url(self):
+        return _image_url(self.event_background, "max-1600x1200", "hero.png")
+
+    @property
+    def quote_watermark_url(self):
+        return _image_url(self.quote_watermark or self.logo, "max-600x360", "dft_logo.webp")
+
+    @property
+    def footer_logo_url(self):
+        return _image_url(self.footer_logo or self.logo, "max-600x360", "dft_logo.webp")
+
+    @property
+    def footer_map_url(self):
+        return _image_url(self.footer_map, "max-500x500", "thueringen_outline.png")
 
 
 class HomePage(Page):

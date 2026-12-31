@@ -1,9 +1,9 @@
-{% load static %}
+{% with images=settings.home.WebsiteImages %}
 
-<header class="site-header">
+<header class="site-header" style="--hero-image: url('{{ images.hero_image_url }}')">
     <div class="nav">
         <a class="brand-link" href="/" aria-label="Zur Startseite">
-            <img src="{% static 'home/img/dft_logo.webp' %}" class="logo" alt="Dacia Freunde Thüringen">
+            <img src="{{ images.logo_url }}" class="logo" alt="Dacia Freunde Thüringen">
         </a>
 
         <button class="mobile-menu-toggle"
@@ -30,7 +30,7 @@
     </div>
 
 	<section class="hero">
-		<img class="watermark" src="{% static 'home/img/dft_logo.webp' %}" alt="">
+		<img class="watermark" src="{{ images.hero_watermark_url }}" alt="">
 
 		<div class="hero-content">
 
@@ -65,3 +65,4 @@
 		</div>
 	</section>
 </header>
+{% endwith %}

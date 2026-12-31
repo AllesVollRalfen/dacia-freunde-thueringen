@@ -35,10 +35,11 @@
 </section>
 
 <main>
+    {% with images=settings.home.WebsiteImages %}
 
     <section class="intro-section">
         <div class="image-card overlap-card">
-            <img src="{% static 'home/img/hero.png' %}" alt="Dacia Freunde Thüringen Treffen">
+            <img src="{{ images.intro_image_url }}" alt="{{ images.intro_image.default_alt_text|default:'Dacia Freunde Thüringen Treffen' }}">
         </div>
 
         <div class="text-card">
@@ -126,6 +127,7 @@
 		</div>
 
 			<div class="event-image"
+				style="--event-image: url('{{ images.event_background_url }}')"
 				data-event-date="{{ next_event.start_date|date:'Y-m-d' }}"
 				data-event-time="{% if next_event.start_time %}{{ next_event.start_time|time:'H:i:s' }}{% else %}00:00:00{% endif %}">
 
@@ -188,7 +190,7 @@
 	<section class="quote-box">
 		<i class="fa-solid fa-quote-left quote-left"></i>
 
-		<img class="quote-watermark" src="{% static 'home/img/dft_logo.webp' %}" alt="">
+		<img class="quote-watermark" src="{{ images.quote_watermark_url }}" alt="">
 
 		<div class="quote-content">
 			Bei unseren Treffen stehen Gemeinschaft, Herzlichkeit und Offenheit im Mittelpunkt. 
@@ -200,6 +202,7 @@
 	</section>
 
 
+    {% endwith %}
 </main>
 
 {% include "includes/footer.html" %}

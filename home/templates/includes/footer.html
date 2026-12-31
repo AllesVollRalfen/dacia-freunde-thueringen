@@ -1,10 +1,10 @@
-{% load static %}
+{% with images=settings.home.WebsiteImages %}
 
 <footer class="site-footer">
     <div class="footer-inner">
 
         <div class="footer-brand">
-            <img src="{% static 'home/img/dft_logo.webp' %}" alt="Dacia Freunde Thüringen">
+            <img src="{{ images.footer_logo_url }}" alt="Dacia Freunde Thüringen">
             <p>Gemeinsam unterwegs seit 2019.<br>Aus Thüringen – für Dacia-Fans.</p>
         </div>
 
@@ -19,7 +19,7 @@
         </div>
 
         <div class="footer-map">
-            <img src="{% static 'home/img/thueringen_outline.png' %}" alt="Thüringen">
+            <img src="{{ images.footer_map_url }}" alt="{{ images.footer_map.default_alt_text|default:'Thüringen' }}">
         </div>
 
     </div>
@@ -29,3 +29,4 @@
         <span>Design & Entwicklung:<br> Ralf Wagner · mit Unterstützung von KI</span>
     </div>
 </footer>
+{% endwith %}

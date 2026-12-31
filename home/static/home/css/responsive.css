@@ -91,6 +91,22 @@
         width: 100%;
     }
 
+    .site-header .nav {
+        box-sizing: border-box;
+        padding-inline: 16px;
+    }
+
+    .site-header .brand-link {
+        flex: 0 1 190px;
+        min-width: 0;
+    }
+
+    .site-header .logo {
+        width: 100%;
+        margin-left: 0;
+        max-height: 114px;
+    }
+
     .site-logo img,
     .logo img,
     .header-logo img {
