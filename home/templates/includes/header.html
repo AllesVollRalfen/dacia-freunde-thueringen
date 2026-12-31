@@ -1,8 +1,10 @@
+{% load static %}
+<script src="{% static 'home/js/image-protection.js' %}" defer></script>
 {% with images=settings.home.WebsiteImages %}
 
 <header class="site-header" style="--hero-image: url('{{ images.hero_image_url }}')">
     <div class="nav">
-        <a class="brand-link" href="/" aria-label="Zur Startseite">
+        <a class="brand-link" draggable="false" href="/" aria-label="Zur Startseite">
             <img src="{{ images.logo_url }}" class="logo" alt="Dacia Freunde Thüringen">
         </a>
 

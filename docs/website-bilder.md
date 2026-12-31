@@ -28,3 +28,11 @@ Die Bildauswahl im jeweiligen Feld entfernen und speichern. Die Datei bleibt in 
 ## Bilder einzelner Beiträge
 
 Fotos von Treffen, News, Teammitgliedern und der Galerie weiterhin unter **Seiten** beim jeweiligen Eintrag bearbeiten und veröffentlichen. Das Bild eines Treffens ist unabhängig vom Countdown-Hintergrund auf der Startseite. Die Galerie-Highlights auf der Startseite zeigen die ersten sieben Bilder der Galerie.
+
+## Was Besucher speichern können
+
+Die Galerie zeigt Ausschnitte von 600 × 420 Pixeln, die Startseite Galerieausschnitte von 800 × 500 Pixeln. Auf der Detailseite eines Treffens passt das Bild ohne Beschnitt in 1600 × 1200 Pixel. Kleine Bilder können dabei ihre ursprüngliche Auflösung behalten.
+
+Das Bildmenü, das Ziehen von Bildern und das lange Drücken werden auf öffentlichen Seiten in unterstützten Browsern eingeschränkt. Bei verlinkten Bildern bleibt das Linkmenü verfügbar. Die sichtbaren Webbilder können weiterhin kopiert oder per Screenshot gespeichert werden. Veröffentliche deshalb nur Fotos, die öffentlich sichtbar sein dürfen.
+
+Nach Aktivierung der [Nginx-Regeln](../deploy/RUNBOOK.md#bildschutz-auf-dem-vps) bleiben hochgeladene Originale und Wagtails Kopien in Originalgröße unter ihren Medienadressen gesperrt. Berechtigte Redakteure können in der Bildbibliothek das Bild bearbeiten und dort den Dateinamen für die Vorschau in voller Größe anklicken. Bereits gespeicherte Dateien und die statischen Ersatzmotive im öffentlichen Repository sind davon ausgenommen.

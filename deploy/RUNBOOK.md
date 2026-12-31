@@ -96,6 +96,33 @@ pre-deploy backup when replacing an existing release, applies migrations,
 collects static files, switches the `current` symlink atomically, restarts
 Gunicorn and performs local smoke checks.
 
+### Bildschutz auf dem VPS
+
+Für eine bestehende Installation zuerst die Anwendung mit **DFT Production Deploy** aktualisieren. So verwendet der Link im CMS bereits die Wagtail-Vorschau mit Rechteprüfung, wenn die alten Medienadressen gesperrt werden. Das reguläre Deployment aktualisiert die Nginx-Konfiguration **nicht**. Bei einer Neuinstallation übernimmt das Bootstrap-Skript die Konfiguration.
+
+Auf dem bestehenden VPS einmalig als Administrator die geprüfte Fassung aus dem passenden Checkout mit der aktiven Konfiguration vergleichen. Lokale Anpassungen erhalten. Nur fortfahren, wenn der Unterschied ausschließlich die erwarteten Bildregeln enthält.
+
+```bash
+cd /etc/nginx/sites-available
+cfg=/var/lib/dft-ci/source/deploy/nginx-dft.conf
+sudo diff -u dft "$cfg"
+```
+
+```bash
+backup="dft.before-images-$(date +%Y%m%d%H%M%S)"
+sudo cp -p dft "$backup" &&
+sudo install -o root -g root -m 0644 "$cfg" dft &&
+if sudo nginx -t && sudo systemctl reload nginx; then
+    echo "Sicherung: $backup"
+else
+    sudo cp -p "$backup" dft && sudo nginx -t && sudo systemctl reload nginx
+fi
+```
+
+Anschließend in einem frischen Browserfenster prüfen. Die Galerie muss Bilder anzeigen, der direkte Aufruf eines bekannten Uploads unter `/media/original_images/` und einer `.original.`-Kopie muss 404 liefern. Eine angemeldete Person mit Bearbeitungsrecht kann im CMS den Dateinamen öffnen. Bei einem Fehler die Sicherung zurückkopieren, mit `nginx -t` prüfen und Nginx neu laden.
+
+Die Sperre für Originale ist unabhängig von Browser-Headern. Bei den öffentlichen Webbildern blockiert Nginx nur direkte Navigationen, die sich anhand von `Sec-Fetch-Dest` erkennen lassen. Die Bilddaten selbst bleiben für die Darstellung öffentlich. Vorher gespeicherte Antworten können im Cache verbleiben.
+
 ### Apply the privacy configuration on an existing VPS
 
 Before deploying a release containing the new privacy notice, apply the

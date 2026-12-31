@@ -2,6 +2,7 @@ from datetime import timedelta
 from tempfile import TemporaryDirectory
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.contrib.staticfiles import finders
 from django.core.files import File
 from django.templatetags.static import static
@@ -125,3 +126,32 @@ class WebsiteImageTests(WagtailPageTestCase):
         response = self.client.get("/")
         self.assertContains(response, static("home/img/dft_logo.webp"), count=3)
         self.assertContains(response, self.images.footer_logo_url)
+
+    def test_event_uses_bounded_rendition(self):
+        image = self.image("ausfahrt")
+        event = EventPage(
+            title="Treffen", slug="treffen-test", start_date=timezone.localdate(), image=image
+        )
+        self.home.add_child(instance=event)
+        page = self.client.get(event.url)
+        self.assertContains(page, image.get_rendition("max-1600x1200").url)
+        self.assertNotContains(page, image.file.url)
+        self.assertNotContains(page, ".original.")
+
+    def test_only_editors_can_view_full_image_in_cms(self):
+        image = self.image("treffen")
+        preview = reverse("wagtailimages:preview", args=[image.pk, "original"])
+        self.assertNotEqual(self.client.get(preview).status_code, 200)
+        account = get_user_model().objects.create_user(username="ohne-bildrechte")
+        self.client.force_login(account)
+        self.assertNotEqual(self.client.get(preview).status_code, 200)
+        self.client.logout()
+        self.login()
+        edit = self.client.get(reverse("wagtailimages:edit", args=[image.pk]))
+        self.assertContains(edit, f'href="{preview}"')
+        self.assertNotContains(edit, "image-protection.js")
+        self.assertNotContains(edit, image.get_rendition("original").url)
+        response = self.client.get(preview)
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response["Content-Type"].startswith("image/"))
+        response.close()

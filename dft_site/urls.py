@@ -1,5 +1,5 @@
 from django.conf import settings
-from django.urls import include, path
+from django.urls import include, path, re_path
 from django.contrib import admin
 from django.views.generic import TemplateView
 from django.views.generic import RedirectView
@@ -29,6 +29,16 @@ urlpatterns = [
 if settings.DEBUG:
     from django.conf.urls.static import static
     from django.contrib.staticfiles.urls import staticfiles_urlpatterns
+
+    from django.http import HttpResponseNotFound
+
+    # Mirror the private media paths in deploy/nginx-dft.conf before static().
+    urlpatterns += [
+        re_path(
+            r"^media/(?:original_images/|wagtail_uploads/|images/[^/]+\.original(?:_[^./]+)?\.[^./]+$)",
+            lambda request: HttpResponseNotFound(),
+        ),
+    ]
 
     # Serve static and media files from development server
     urlpatterns += staticfiles_urlpatterns()

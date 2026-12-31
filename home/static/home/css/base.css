@@ -18,3 +18,17 @@ body {
     color: var(--text);
     background: var(--bg);
 }
+
+/* Only images: scrolling, zooming and text selection stay available. */
+img {
+    -webkit-touch-callout: none;
+    -webkit-user-drag: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+/* Let the browser offer the link menu instead of the image menu. */
+.brand-link > img,
+.gallery-highlight-item > img {
+    pointer-events: none;
+}

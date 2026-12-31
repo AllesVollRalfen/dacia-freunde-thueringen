@@ -175,7 +175,7 @@
 
 		<div class="gallery-highlight-grid">
 			{% for item in home_gallery_images %}
-				<a href="/galerie/" class="gallery-highlight-item item-{{ forloop.counter }}">
+				<a href="/galerie/" draggable="false" class="gallery-highlight-item item-{{ forloop.counter }}">
 					{% image item.image fill-800x500 %}
 				</a>
 			{% endfor %}

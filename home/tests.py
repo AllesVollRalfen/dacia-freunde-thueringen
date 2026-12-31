@@ -64,6 +64,7 @@ class HomeTests(WagtailPageTestCase):
         for host in ("fonts.googleapis.com", "fonts.gstatic.com", "cdnjs.cloudflare.com"):
             self.assertNotContains(response, host)
         self.assertContains(response, "home/js/mobile-menu.js")
+        self.assertContains(response, "home/js/image-protection.js", count=1)
         self.assertNotContains(response, "{% static")
 
     def test_footer_links_to_wagtail_admin(self):
@@ -104,6 +105,7 @@ class HomeTests(WagtailPageTestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertContains(response, '<meta name="viewport"')
                 self.assertContains(response, "home/js/mobile-menu.js")
+                self.assertContains(response, "home/js/image-protection.js", count=1)
                 self.assertNotContains(response, "{% static")
 
     def test_release_endpoints(self):
@@ -135,6 +137,7 @@ class HomeTests(WagtailPageTestCase):
             with self.subTest(page=name):
                 response = self.client.get(reverse(name))
                 self.assertEqual(response.status_code, 200)
+                self.assertContains(response, "home/js/image-protection.js", count=1)
                 self.assertContains(response, "home/vendor/caveat/caveat.css")
                 self.assertContains(response, "home/vendor/fontawesome/css/all.min.css")
                 for host in ("fonts.googleapis.com", "fonts.gstatic.com", "cdnjs.cloudflare.com"):

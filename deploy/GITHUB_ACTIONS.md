@@ -64,6 +64,8 @@ Wichtig: `known_hosts` muss zu Host **und** Port aus den Secrets passen. Bei Por
 
 ## Per Klick deployen
 
+Beim ersten Release mit Bildschutz auf einem vorhandenen VPS anschließend einmal die [Bildregeln für Nginx aktivieren](RUNBOOK.md#bildschutz-auf-dem-vps).
+
 1. **Actions → DFT Production Deploy → Run workflow → main → Run workflow**.
 2. Falls der GitHub-Umgebungsschutz es verlangt, den Job freigeben.
 3. Der Job prüft Hostkey und SHA, ruft auf dem VPS das fest installierte Release-Skript auf und führt Smoke-Checks aus.

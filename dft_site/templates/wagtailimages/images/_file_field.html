@@ -1,0 +1,10 @@
+{% load i18n wagtailadmin_tags l10n %}
+{% rawformattedfield field=field %}
+    {# Use Wagtail's per-image permission check instead of a public .original URL. #}
+    <a href="{% url 'wagtailimages:preview' image.pk 'original' %}">
+        {% icon name="image" classname="default" %}{{ image.filename }}
+    </a> ({{ image.width|unlocalize }}×{{ image.height|unlocalize }})<br><br>
+
+    {% trans "Change image file:" %}
+    {{ field }}
+{% endrawformattedfield %}
